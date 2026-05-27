@@ -1,0 +1,1218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Coworking & Flexible Workspace — Revision App</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,900&family=Spline+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#15201c;--paper:#f4f0e6;--card:#fffdf6;--line:#d9d2bd;
+    --accent:#1f6f54;--accent-dark:#0f3d2e;--rust:#b85042;--gold:#c98a2b;
+    --muted:#6f6a59;--good:#1f6f54;--bad:#b03a2e;--flag:#c98a2b;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--paper);color:var(--ink);font-family:'Spline Sans',sans-serif;line-height:1.55;padding:26px 16px 110px}
+  .wrap{max-width:820px;margin:0 auto}
+  .kicker{font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);font-weight:600;margin-bottom:8px}
+  h1{font-family:'Fraunces',serif;font-weight:900;font-size:clamp(1.7rem,5vw,2.6rem);line-height:1.05;letter-spacing:-.02em}
+  h1 em{font-style:italic;color:var(--rust)}
+  .sub{color:var(--muted);margin-top:9px;font-size:.94rem;max-width:60ch}
+
+  /* header mastery bar */
+  .mastery{margin-top:14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .mastery .mbar{flex:1;min-width:160px;height:10px;background:var(--line);border-radius:99px;overflow:hidden}
+  .mastery .mbar span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--gold));transition:width .4s ease}
+  .mastery .mlabel{font-family:'Fraunces',serif;font-weight:600;font-size:.9rem;white-space:nowrap}
+  .mastery .mlabel b{color:var(--accent);font-size:1.05rem}
+  .kbdhint{font-size:.76rem;color:var(--muted);margin-top:6px}
+  .kbdhint kbd{font-family:'Spline Sans',sans-serif;background:#ece6d6;border:1px solid var(--line);border-radius:4px;padding:1px 6px;font-size:.72rem;font-weight:600;color:var(--ink)}
+
+  .tabs{display:flex;gap:8px;margin:20px 0 0;flex-wrap:wrap}
+  .tab{font-family:'Spline Sans',sans-serif;font-weight:600;font-size:.86rem;padding:10px 16px;border-radius:99px 99px 0 0;border:1.5px solid var(--line);border-bottom:none;background:#ece6d6;color:var(--muted);cursor:pointer;transition:all .14s ease}
+  .tab:hover{color:var(--ink)}
+  .tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .tab.on{background:var(--card);color:var(--accent-dark)}
+  .tab .badge{background:var(--flag);color:#1a1205;font-size:.68rem;font-weight:700;border-radius:99px;padding:1px 7px;margin-left:5px}
+
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:0 13px 13px 13px;padding:18px;margin-bottom:18px}
+  .panel h3{font-family:'Fraunces',serif;font-size:1rem;margin-bottom:10px;color:var(--accent-dark)}
+  .panel p.note{font-size:.85rem;color:var(--muted);margin-bottom:12px}
+  .filters{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:12px}
+  .chip{font-family:'Spline Sans',sans-serif;font-size:.78rem;font-weight:500;padding:6px 13px;border-radius:99px;border:1.5px solid var(--line);background:#fff;color:var(--muted);cursor:pointer;transition:all .14s ease}
+  .chip:hover{border-color:var(--accent)}
+  .chip:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .chip.on{background:var(--accent-dark);color:#fff;border-color:var(--accent-dark)}
+  .controls{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+  .btn{font-family:'Spline Sans',sans-serif;font-weight:600;font-size:.86rem;padding:10px 20px;border-radius:99px;border:none;cursor:pointer;background:var(--gold);color:#1a1205;transition:transform .12s ease}
+  .btn:hover{transform:translateY(-2px)}
+  .btn:focus-visible{outline:2px solid var(--accent-dark);outline-offset:2px}
+  .btn.ghost{background:#fff;border:1.5px solid var(--line);color:var(--ink)}
+  .btn.big{font-size:.95rem;padding:13px 28px}
+  .btn.danger{background:#fff;border:1.5px solid #d9b5b0;color:var(--bad)}
+  .toggle{font-size:.82rem;color:var(--muted);display:flex;align-items:center;gap:6px;cursor:pointer}
+  select,input[type=number]{font-family:'Spline Sans',sans-serif;font-size:.86rem;padding:8px 11px;border-radius:8px;border:1.5px solid var(--line);background:#fff;color:var(--ink)}
+
+  .bar{display:flex;align-items:center;gap:13px;margin:14px 0 6px;flex-wrap:wrap}
+  .progress{flex:1;min-width:140px;height:9px;background:var(--line);border-radius:99px;overflow:hidden}
+  .progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--gold));transition:width .35s ease}
+  .score{font-family:'Fraunces',serif;font-weight:600;font-size:.92rem;white-space:nowrap}
+  .score b{color:var(--accent);font-size:1.1rem}
+  .count{font-size:.82rem;color:var(--muted)}
+
+  .timerbar{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--accent-dark);color:#f4f0e6;border-radius:11px;padding:11px 16px;margin-bottom:12px;position:sticky;top:8px;z-index:20;box-shadow:0 4px 14px rgba(0,0,0,.14);flex-wrap:wrap}
+  .timerbar .clock{font-family:'Fraunces',serif;font-weight:900;font-size:1.45rem;letter-spacing:.02em}
+  .timerbar .clock.warn{color:#f0b95a}
+  .timerbar .clock.danger{color:#ef9b8d}
+  .timerbar .meta{font-size:.8rem;color:#cdd9ce}
+  .timerbar .tbtns{display:flex;gap:7px;flex-wrap:wrap}
+
+  /* mock navigator palette */
+  .navpalette{background:var(--card);border:1px solid var(--line);border-radius:11px;padding:12px 14px;margin-bottom:12px}
+  .navpalette h4{font-family:'Fraunces',serif;font-size:.85rem;color:var(--accent-dark);margin-bottom:8px}
+  .navgrid{display:flex;flex-wrap:wrap;gap:6px}
+  .nav-cell{width:34px;height:34px;border-radius:7px;border:1.5px solid var(--line);background:#fff;color:var(--muted);font-family:'Fraunces',serif;font-weight:600;font-size:.82rem;cursor:pointer;position:relative;transition:all .12s ease}
+  .nav-cell:hover{border-color:var(--accent)}
+  .nav-cell:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+  .nav-cell.answered{background:var(--accent-dark);color:#fff;border-color:var(--accent-dark)}
+  .nav-cell.flagged::after{content:"";position:absolute;top:3px;right:3px;width:7px;height:7px;border-radius:99px;background:var(--flag)}
+  .navlegend{font-size:.72rem;color:var(--muted);margin-top:8px;display:flex;gap:14px;flex-wrap:wrap}
+  .navlegend i{font-style:normal;display:inline-flex;align-items:center;gap:4px}
+  .navlegend .sw{width:11px;height:11px;border-radius:3px;display:inline-block}
+
+  .section-tag{display:block;margin:24px 0 4px;font-family:'Fraunces',serif;font-style:italic;font-size:1.18rem;color:var(--accent-dark)}
+  .q{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:17px 17px 13px;margin-bottom:13px;scroll-margin-top:90px}
+  .q:focus-visible{outline:2.5px solid var(--accent);outline-offset:2px}
+  .q.flagged{border-color:var(--flag);box-shadow:inset 4px 0 0 var(--flag)}
+  .q.study{border-style:dashed;border-color:var(--accent)}
+  .q-meta{display:flex;gap:7px;margin-bottom:9px;flex-wrap:wrap;align-items:center}
+  .pill{font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;font-weight:600;padding:3px 8px;border-radius:99px}
+  .pill.easy{background:#e3efe4;color:#2d6a3e}
+  .pill.medium{background:#f5e9d4;color:#9a6c1e}
+  .pill.hard{background:#f1ddd9;color:#9c3a2c}
+  .slideref{font-size:.68rem;color:var(--muted);letter-spacing:.04em}
+  .tagdot{font-size:.66rem;font-weight:600;padding:2px 7px;border-radius:99px}
+  .tagdot.wrong{background:#f7e0dc;color:#9c3a2c}
+  .tagdot.shaky{background:#ece2cf;color:#8a6a1e}
+  .tagdot.attempt{background:#e6eadd;color:#566b3e}
+  .tagdot.studytag{background:#dce8e2;color:#2d6a3e}
+  .q-head{display:flex;gap:10px;align-items:flex-start;margin-bottom:11px}
+  .q-num{font-family:'Fraunces',serif;font-weight:900;font-size:.95rem;color:#fff;background:var(--accent-dark);min-width:28px;height:28px;border-radius:7px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .q-num[data-d="medium"]{background:var(--gold)}
+  .q-num[data-d="hard"]{background:var(--rust)}
+  .q-text{font-weight:500;font-size:1rem;padding-top:2px;flex:1}
+  .flagbtn{background:none;border:none;cursor:pointer;font-size:1.2rem;line-height:1;padding:2px 4px;filter:grayscale(1);opacity:.4;transition:all .14s ease}
+  .flagbtn:hover{opacity:.8}
+  .flagbtn:focus-visible{outline:2px solid var(--accent);outline-offset:1px;opacity:.9}
+  .flagbtn.on{filter:none;opacity:1}
+  .opt{display:block;width:100%;text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:8px;padding:10px 13px;margin-bottom:7px;font-family:inherit;font-size:.93rem;color:var(--ink);cursor:pointer;transition:all .14s ease}
+  .opt:hover:not(:disabled){border-color:var(--accent);background:#fbfbf4}
+  .opt:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+  .opt:disabled{cursor:default}
+  .opt .letter{font-weight:600;color:var(--muted);margin-right:8px;font-family:'Fraunces',serif}
+  .opt.correct{border-color:var(--good);background:#e7f2e8}
+  .opt.correct .letter{color:var(--good)}
+  .opt.wrong{border-color:var(--bad);background:#f7e6e3}
+  .opt.wrong .letter{color:var(--bad)}
+  .opt.picked{border-color:var(--accent-dark);background:#eef0e7}
+  .explain{display:none;margin-top:6px;padding:11px 13px;border-left:3px solid var(--accent);background:#f0f4ec;border-radius:0 8px 8px 0;font-size:.87rem;color:#33402f}
+  .explain.show{display:block}
+  .explain b{color:var(--accent-dark)}
+  .actionrow{margin-top:8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .actionrow .lbl{font-size:.78rem;color:var(--muted)}
+  .minibtn{font-size:.76rem;font-weight:600;padding:5px 11px;border-radius:99px;border:1.5px solid var(--line);background:#fff;color:var(--muted);cursor:pointer}
+  .minibtn:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+  .minibtn.on{background:#ece2cf;color:#8a6a1e;border-color:#d8c79e}
+  .minibtn.retry{border-color:var(--accent);color:var(--accent)}
+  .minibtn.test{border-color:var(--rust);color:var(--rust)}
+
+  .result{display:none;background:var(--accent-dark);color:#f4f0e6;border-radius:16px;padding:26px 24px;margin-bottom:18px}
+  .result.show{display:block}
+  .result h2{font-family:'Fraunces',serif;font-size:1.7rem;font-weight:900;margin-bottom:4px;text-align:center}
+  .result .big{font-family:'Fraunces',serif;font-size:3rem;font-weight:900;color:var(--gold);line-height:1;margin:6px 0;text-align:center}
+  .result .verdict{color:#cdd9ce;font-size:.92rem;max-width:48ch;margin:0 auto 18px;text-align:center}
+  .breakdown{background:rgba(255,255,255,.06);border-radius:11px;padding:14px 16px;margin-bottom:14px}
+  .breakdown h4{font-family:'Fraunces',serif;font-size:.95rem;margin-bottom:10px;color:#f4f0e6}
+  .topicrow{display:flex;align-items:center;gap:10px;margin-bottom:8px;font-size:.84rem}
+  .topicrow .tname{flex:0 0 38%;color:#e4ece4}
+  .topicrow .tbar{flex:1;height:8px;background:rgba(255,255,255,.13);border-radius:99px;overflow:hidden}
+  .topicrow .tbar span{display:block;height:100%;border-radius:99px}
+  .topicrow .tscore{flex:0 0 52px;text-align:right;font-family:'Fraunces',serif;font-weight:600;color:#f0d9a8}
+  .result .actions{display:flex;gap:9px;justify-content:center;flex-wrap:wrap}
+
+  /* light session summary (practice/hard) */
+  .summary{background:#eef4ec;border:1px solid #c4d8c8;border-radius:13px;padding:18px 20px;margin:8px 0 20px}
+  .summary h3{font-family:'Fraunces',serif;font-size:1.1rem;color:var(--accent-dark);margin-bottom:4px}
+  .summary .sbig{font-family:'Fraunces',serif;font-weight:900;font-size:1.9rem;color:var(--accent)}
+  .summary p{font-size:.87rem;color:#3a4a3c;margin-top:4px}
+
+  /* stats topic rows (light) */
+  .lt-topicrow{display:flex;align-items:center;gap:10px;margin-bottom:8px;font-size:.84rem}
+  .lt-topicrow .tname{flex:0 0 40%;color:var(--ink)}
+  .lt-topicrow .tbar{flex:1;height:8px;background:var(--line);border-radius:99px;overflow:hidden}
+  .lt-topicrow .tbar span{display:block;height:100%;border-radius:99px}
+  .lt-topicrow .tscore{flex:0 0 56px;text-align:right;font-family:'Fraunces',serif;font-weight:600;color:var(--accent-dark)}
+
+  .empty{text-align:center;color:var(--muted);padding:46px 12px;font-style:italic}
+  .statline{font-size:.86rem;color:var(--muted);margin-bottom:12px}
+  .statline b{color:var(--accent-dark)}
+  footer{text-align:center;color:var(--muted);font-size:.78rem;margin-top:34px}
+  .hidden{display:none}
+  .visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="kicker">ESCP · Revision App</div>
+  <h1>Coworking &amp; Flexible Workspace<br><em>Revision &amp; Mock Exams</em></h1>
+  <p class="sub">106 questions across the full module. Practise, flag tricky questions, review weak spots, drill exam-killer Hard Mode, or sit a mock exam. Progress saves automatically on this device.</p>
+  <div class="mastery">
+    <div class="mbar"><span id="masteryBar"></span></div>
+    <div class="mlabel"><b id="masteryNum">0</b> / <span id="masteryTotal">106</span> mastered</div>
+  </div>
+  <div class="kbdhint">Keyboard: focus a question, then <kbd>1</kbd>–<kbd>4</kbd> to answer · <kbd>F</kbd> flag · <kbd>R</kbd> retry · <kbd>↑</kbd><kbd>↓</kbd> move between questions.</div>
+
+  <div class="tabs" role="tablist">
+    <button class="tab on" role="tab" data-mode="practice">Practice</button>
+    <button class="tab" role="tab" data-mode="review">Review <span class="badge" id="reviewBadge">0</span></button>
+    <button class="tab" role="tab" data-mode="hard">Hard Mode</button>
+    <button class="tab" role="tab" data-mode="mock">Mock Exam</button>
+    <button class="tab" role="tab" data-mode="stats">Stats</button>
+  </div>
+
+  <!-- ============ PRACTICE ============ -->
+  <div id="practiceView">
+    <div class="panel">
+      <h3>Filter by topic</h3>
+      <div class="filters" id="filters"></div>
+      <h3>Filter by difficulty</h3>
+      <div class="filters" id="diffFilters"></div>
+      <div class="controls">
+        <button class="btn" id="shuffleBtn">Shuffle order</button>
+        <button class="btn ghost" id="practiceRestart">Restart section</button>
+        <label class="toggle"><input type="checkbox" id="practiceStudy"> Study mode (show answers)</label>
+        <label class="toggle"><input type="checkbox" id="hideAnswered"> Hide answered</label>
+        <label class="toggle"><input type="checkbox" id="flaggedOnly"> Flagged only</label>
+      </div>
+    </div>
+    <div class="bar">
+      <div class="progress"><span id="pbar"></span></div>
+      <div class="score">Score: <b id="scoreNum">0</b> / <span id="answeredTotal">0</span></div>
+      <div class="count" id="shownCount"></div>
+    </div>
+    <div id="practiceQuiz"></div>
+    <div id="practiceSummary"></div>
+  </div>
+
+  <!-- ============ REVIEW ============ -->
+  <div id="reviewView" class="hidden">
+    <div class="panel">
+      <h3>Review mode</h3>
+      <p class="note">Drill the questions you've flagged, got wrong, or marked shaky. Questions you got wrong <em>and</em> marked shaky appear first.</p>
+      <div class="filters" id="reviewFilters"></div>
+      <div class="controls">
+        <button class="btn ghost" id="reviewShuffle">Shuffle</button>
+        <span class="count" id="reviewCount"></span>
+      </div>
+    </div>
+    <div id="reviewQuiz"></div>
+  </div>
+
+  <!-- ============ HARD MODE ============ -->
+  <div id="hardView" class="hidden">
+    <div class="panel">
+      <h3>Hard Mode — exam-killer questions</h3>
+      <p class="note">Every question uses "All of the above", "None of the above", or combination answers. You must know whether <em>each</em> statement is true. Clear these and 20/20 is realistic.</p>
+      <h3>Filter by topic</h3>
+      <div class="filters" id="hardFilters"></div>
+      <div class="controls">
+        <button class="btn" id="hardShuffle">Shuffle order</button>
+        <button class="btn ghost" id="hardRestart">Restart section</button>
+        <label class="toggle"><input type="checkbox" id="hardStudy"> Study mode (show answers)</label>
+        <label class="toggle"><input type="checkbox" id="hardHideAnswered"> Hide answered</label>
+        <label class="toggle"><input type="checkbox" id="hardFlaggedOnly"> Flagged only</label>
+      </div>
+    </div>
+    <div class="bar">
+      <div class="progress"><span id="hardPbar"></span></div>
+      <div class="score">Score: <b id="hardScoreNum">0</b> / <span id="hardTotal">0</span></div>
+      <div class="count" id="hardCount"></div>
+    </div>
+    <div id="hardQuiz"></div>
+    <div id="hardSummary"></div>
+  </div>
+
+  <!-- ============ MOCK EXAM ============ -->
+  <div id="mockView" class="hidden">
+    <div class="panel" id="mockSetup">
+      <h3>Set up your mock exam</h3>
+      <p class="note">Questions are drawn at random. Answers stay hidden until you submit — just like the real exam.</p>
+      <div class="controls" style="margin-bottom:12px">
+        <label class="toggle">Length:&nbsp;
+          <select id="mockLen">
+            <option value="15">15 questions (quick)</option>
+            <option value="20" selected>20 questions (matches your exam)</option>
+            <option value="25">25 questions (standard)</option>
+            <option value="40">40 questions (full)</option>
+            <option value="106">106 questions (everything)</option>
+          </select>
+        </label>
+      </div>
+      <div class="controls" style="margin-bottom:12px">
+        <label class="toggle">Timer:&nbsp;
+          <select id="mockTimer">
+            <option value="countdown">Countdown</option>
+            <option value="countup">Count-up (no pressure)</option>
+            <option value="off" selected>No timer</option>
+          </select>
+        </label>
+        <label class="toggle" id="mockMinsWrap" style="display:none">Minutes:&nbsp;
+          <input type="number" id="mockMins" value="30" min="5" max="180" style="width:70px">
+        </label>
+      </div>
+      <div class="controls">
+        <label class="toggle"><input type="checkbox" id="mockDiffMix" checked> Span all difficulties</label>
+        <label class="toggle"><input type="checkbox" id="mockIncludeHard"> Include Hard Mode questions</label>
+        <label class="toggle"><input type="checkbox" id="mockWeakFocus"> Focus on my weak topics</label>
+        <button class="btn big" id="startMock">Start mock exam</button>
+      </div>
+    </div>
+    <div id="mockRunning" class="hidden">
+      <div class="timerbar">
+        <div class="clock" id="mockClock">—</div>
+        <div class="meta"><span id="mockAnsweredMeta">0</span>/<span id="mockTotalMeta">0</span> answered · <span id="mockFlagMeta">0</span> flagged</div>
+        <div class="tbtns">
+          <button class="btn ghost" id="jumpUnanswered" style="background:#e9efe8">Next unanswered</button>
+          <button class="btn" id="submitMock">Submit</button>
+        </div>
+      </div>
+      <div class="navpalette">
+        <h4>Question navigator — click to jump</h4>
+        <div class="navgrid" id="mockNav"></div>
+        <div class="navlegend">
+          <i><span class="sw" style="background:#fff;border:1.5px solid var(--line)"></span> unanswered</i>
+          <i><span class="sw" style="background:var(--accent-dark)"></span> answered</i>
+          <i><span class="sw" style="background:var(--flag)"></span> flagged</i>
+        </div>
+      </div>
+      <div id="mockQuiz"></div>
+      <div style="text-align:center;margin-top:14px">
+        <button class="btn big" id="submitMock2">Submit exam</button>
+      </div>
+    </div>
+    <div class="result" id="mockResult">
+      <h2>Mock exam results</h2>
+      <div class="big" id="mockFinalScore">0/0</div>
+      <div class="verdict" id="mockVerdict"></div>
+      <div class="breakdown">
+        <h4>Score by topic</h4>
+        <div id="topicBreakdown"></div>
+      </div>
+      <div class="breakdown" id="timeBreakdown" style="display:none">
+        <h4>Timing</h4>
+        <div id="timeInfo" style="font-size:.86rem;color:#e4ece4"></div>
+      </div>
+      <div class="actions">
+        <button class="btn" id="reviewMockWrong">Review what I missed</button>
+        <button class="btn ghost" id="newMock">New mock exam</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ STATS ============ -->
+  <div id="statsView" class="hidden">
+    <div class="panel">
+      <h3>Your progress</h3>
+      <div class="statline" id="statSummary"></div>
+      <div style="background:#efeada;border:1px solid var(--line);border-radius:11px;padding:14px 16px;margin-bottom:14px">
+        <h4 style="font-family:'Fraunces',serif;font-size:.95rem;color:var(--accent-dark);margin-bottom:10px">Mastery by topic (all 106 questions)</h4>
+        <div id="statTopics"></div>
+      </div>
+      <h3>Backup &amp; restore</h3>
+      <p class="note">Progress lives in this browser. Export a backup file to keep it safe or move it to another device.</p>
+      <div class="controls" style="margin-bottom:14px">
+        <button class="btn" id="exportBtn">Export progress</button>
+        <button class="btn ghost" id="importBtn">Import progress</button>
+        <input type="file" id="importFile" accept="application/json" class="hidden">
+      </div>
+      <div class="controls">
+        <button class="btn danger" id="resetAll">Reset all progress</button>
+      </div>
+    </div>
+  </div>
+
+  <footer>106 questions · Part 1 + Part 2 · Built from your full course deck</footer>
+</div>
+
+<script>
+/* ================= QUESTION BANK ================= */
+const BANK = [
+{cat:"Strategy Framework",d:"easy",sl:"Slide 7",q:"What is the professor's current day job?",o:["CEO of WeWork","Chief Operating Officer of International Workplace Group (IWG)","Head of Research at Stanford","Partner at Deloitte"],a:1,e:"Ian Hallett is <b>COO of IWG</b>, the world's largest flexible workspace company — the course is taught by an industry practitioner."},
+{cat:"Strategy Framework",d:"medium",sl:"Slide 8",q:"The smartphone statistic shows one firm capturing 25% of market share and what share of industry profit?",o:["25%","50%","78%","12%"],a:2,e:"One firm took ~25% of share but ~<b>78% of total industry profit</b> — dominance is about capturing the profit pool, not volume."},
+{cat:"Strategy Framework",d:"medium",sl:"Slide 9",q:"Which three classical strategy lenses does the course identify?",o:["Marketing, finance and operations","Strategic foresight, strategic positioning, and the resource-based view","SWOT, PESTLE and Porter's Five Forces","Cost, differentiation and focus"],a:1,e:"The three lenses: <b>strategic foresight</b> (scan/anticipate), <b>strategic positioning</b> (place in industry structure), and the <b>resource-based view</b> (unique capabilities)."},
+{cat:"Strategy Framework",d:"hard",sl:"Slide 9",q:"Ansoff & Sullivan (1993) argued that firm profitability is optimised when…",o:["Costs are minimised across the value chain","Strategic behaviour aligns with the level of environmental turbulence","The firm holds the largest market share","Internal capabilities are prioritised over external scanning"],a:1,e:"No single success formula has universal validity; profitability is optimised when <b>strategic behaviour aligns with environmental turbulence</b>."},
+{cat:"Strategy Framework",d:"hard",sl:"Slide 10",q:"What is the correct order of the four-step 'logic chain to market dominance'?",o:["External environment → distinctive advantage → dominance → adaptation","Distinctive advantage → set in an external environment → align with drivers of transformation → sustained adaptation to dominance","Align with drivers → distinctive advantage → environment → dominance","Dominance → advantage → adaptation → environment"],a:1,e:"The chain: <b>distinctive advantage → external environment → align with drivers of transformation → sustained adaptation → dominance</b>."},
+{cat:"Strategy Framework",d:"medium",sl:"Slide 11",q:"In the PhD research, how many of the 8,430 companies analysed dominated their industry's profit pool?",o:["843","11","110","3"],a:1,e:"Only <b>11 firms (0.13%)</b> technically dominated their industry's profit pool."},
+{cat:"Strategy Framework",d:"hard",sl:"Slide 11",q:"What did the profit-pool-dominating firms have in common?",o:["They were all founded before 1950","They aligned early with high-growth, positive-impact drivers of transformation","They had the lowest costs in their industries","They avoided international expansion"],a:1,e:"They <b>aligned early with high-growth, positive-impact drivers of transformation</b> — the central evidence for the Thematic Strategy Framework."},
+{cat:"Strategy Framework",d:"hard",sl:"Slide 12",q:"What does the Thematic Strategy Framework do that standalone classical lenses do not?",o:["It replaces strategy with pure financial analysis","It anchors the firm to external drivers of transformation, integrating all three lenses around one organising question","It focuses only on internal capability audits","It ignores the external environment entirely"],a:1,e:"It anchors the firm to the <b>external drivers of transformation</b>, integrating foresight, resources and positioning around one organising question — continuous alignment, not one-off scans."},
+{cat:"Office Real Estate",d:"easy",sl:"Slide 20",q:"How large is the global Commercial Real Estate market?",o:["~$12 trillion","~$120 trillion","~$1.2 trillion","~$500 billion"],a:1,e:"CRE is a ~<b>$120 trillion</b> market — for scale, the global stock market is ~$130Tr."},
+{cat:"Office Real Estate",d:"medium",sl:"Slide 21",q:"Office investment as a share of the real estate market has moved how?",o:["From 25% up to 50%","From 50% down to 25%","Flat at around 25%","From 75% down to 50%"],a:1,e:"Office investment has <b>halved — from ~50% to ~25%</b> of the ~$1Tr invested annually."},
+{cat:"Office Real Estate",d:"easy",sl:"Slide 21",q:"Roughly how much is invested in real estate annually?",o:["~$100 billion","~$1 trillion","~$10 trillion","~$120 trillion"],a:1,e:"About <b>$1 trillion</b> is invested annually; offices are ~25% of that flow."},
+{cat:"Office Real Estate",d:"medium",sl:"Slides 15-19",q:"What point is the course making by showing many very different buildings and calling each 'an office'?",o:["All offices look identical","Offices range enormously in form — there is no single office type","Only skyscrapers count as offices","Offices are always in city centres"],a:1,e:"There is <b>no single 'office' type</b> — the course stretches the definition before analysing the forces reshaping offices."},
+{cat:"What is Work",d:"medium",sl:"Slide 24",q:"How does economics define work?",o:["An organised activity structured by social norms","The application of effort or skill to produce goods or services, in exchange for compensation or societal contribution","A purposeful activity tied to meaning and identity","Any activity performed during business hours"],a:1,e:"The <b>economics</b> definition centres on effort/skill producing goods or services for compensation."},
+{cat:"What is Work",d:"medium",sl:"Slide 25",q:"The sociological definition of work emphasises that work is…",o:["Purely an economic transaction","An organised activity within a social context, structured by norms, rules and institutional expectations","Only meaningful when creative","Defined by physical exertion"],a:1,e:"<b>Sociology</b> frames work as an organised activity within a social context — structured by norms, rules and institutions."},
+{cat:"What is Work",d:"easy",sl:"Slide 27",q:"The course's synthesised definition says work is the purposeful application of effort to…",o:["Generate profit for shareholders","Create change, achieve outcomes, or produce value","Complete an eight-hour day","Operate tools and machinery"],a:1,e:"Work = purposeful application of effort (physical, mental, emotional) to <b>create change, achieve outcomes, or produce value</b>."},
+{cat:"What is Work",d:"easy",sl:"Slide 30",q:"The course identifies a sustained shift in work towards which sector?",o:["Agriculture","Manufacturing","Services","Mining"],a:2,e:"A sustained <b>shift to services</b> — services are the main office users and demand is growing steadily."},
+{cat:"What is Work",d:"medium",sl:"Slide 32",q:"The 10 Levels of Work (ISCO-08) classify jobs on which two criteria?",o:["Salary and seniority","Skill level (complexity) and specialisation (type of knowledge)","Industry and country","Age and education"],a:1,e:"ISCO-08 ranks jobs by <b>skill level (complexity)</b> and <b>specialisation (type of knowledge)</b>."},
+{cat:"What is Work",d:"hard",sl:"Slide 33",q:"Which is the LARGEST single occupational group in the EU workforce?",o:["Managers (4.2%)","Professionals (21.4%)","Service & Sales Workers (15.6%)","Elementary Occupations (8.3%)"],a:1,e:"<b>Professionals</b> are largest at 21.4%, then Service & Sales (15.6%) and Technicians (13.9%)."},
+{cat:"What is Work",d:"medium",sl:"Slide 33",q:"Roughly what proportion of the workforce are 'office' users?",o:["10–20%","30–40%","50–65%","80–90%"],a:2,e:"About <b>50–65%</b> of the workforce are office users — predominantly ISCO groups 1–5."},
+{cat:"What is Work",d:"easy",sl:"Slide 32",q:"Which body produced the 10 Levels of Work classification?",o:["The World Bank","The International Labour Organization (ILO)","The OECD","Eurostat"],a:1,e:"The 10 Levels come from the <b>International Labour Organization</b>'s ISCO-08. Eurostat supplied the EU job-share data."},
+{cat:"What is Work",d:"hard",sl:"Slide 35",q:"What is the stated 'Impact on the Office' from the shift in the nature of work?",o:["Offices will disappear within a decade","Work has shifted, and keeps shifting, towards office-type environments; developing countries are catching up quickly","Manufacturing jobs will return to developed economies","Office demand will fall permanently"],a:1,e:"Work has shifted toward <b>office-type environments</b>; developed countries have largely made the shift, developing countries are catching up quickly."},
+{cat:"Who are the Workers",d:"easy",sl:"Slide 37",q:"Which age band is described as the traditional working population?",o:["18–65","25–64","21–60","30–70"],a:1,e:"The traditional working population is aged <b>25–64</b>; this group grows globally until ~2050 but shrinks in many developed countries."},
+{cat:"Who are the Workers",d:"hard",sl:"Slide 39",q:"In the Japan vs Nigeria contrast, which statement is correct?",o:["Japan has a median age of ~18; Nigeria ~49","Japan's workforce is shrinking and ageing; Nigeria's is expanding and youthful","Both countries have rapidly increasing populations","Nigeria's policy focus is elder care and pensions"],a:1,e:"Japan: median age ~49, shrinking/ageing. Nigeria: median age ~18, expanding/youthful — <b>'two genuinely different worlds.'</b>"},
+{cat:"Who are the Workers",d:"medium",sl:"Slide 40",q:"The 'six generations' lens comes from which source, and applies mainly to which economies?",o:["The ILO; developing economies","McCrindle Research; developed economies","The UN; all economies equally","Stanford; emerging economies"],a:1,e:"The six-generations lens is from <b>McCrindle Research</b> and applies mainly to <b>developed economies</b>."},
+{cat:"Who are the Workers",d:"hard",sl:"Slide 41",q:"Which is a stated experience of YOUNGER workers in a developed economy?",o:["More generous defined-benefit pensions","Longer working lives, higher tax burden and less generous pensions","Falling labour-market demand for skills","Guaranteed early retirement"],a:1,e:"Younger workers face <b>longer working lives, higher tax burden, less generous pensions</b>, intergenerational tension, more labour demand, and global mobility."},
+{cat:"Who are the Workers",d:"hard",sl:"Slide 42",q:"The 'sandwich generation' stress described for older workers refers to…",o:["Working in food service","Funding their own long-term care while still supporting dependents","Splitting time between two jobs","Commuting between two offices"],a:1,e:"Older workers may face <b>health and care burdens</b> — funding their own care while still supporting dependents."},
+{cat:"Who are the Workers",d:"medium",sl:"Slide 42",q:"Why do older workers face 'skills obsolescence' risk?",o:["They are legally barred from training","They must continuously adapt, especially in digital/tech-heavy industries — lifelong learning becomes critical","Their pensions depend on retraining","Employers refuse to hire them"],a:1,e:"Older workers must <b>continuously adapt</b>, particularly in digital industries; lifelong learning is critical."},
+{cat:"Who are the Workers",d:"medium",sl:"Slide 43",q:"The concept of 'Perennials' refers to…",o:["Workers in seasonal agriculture","Moving beyond rigid age categories — people of all ages working, learning and living alongside each other","Permanent (resident) office tenants","Employees with lifetime contracts"],a:1,e:"<b>'Perennials'</b> captures where society is heading — beyond rigid generational boxes."},
+{cat:"Who are the Workers",d:"hard",sl:"Slide 45",q:"What is the stated 'Impact on the Office' of demographic change?",o:["Offices become storage facilities","Employers use workplace quality as a talent magnet; the office becomes a cultural centre; design must be inclusive across age groups","Companies stop hiring younger workers","Office space requirements double"],a:1,e:"A shrinking workforce means <b>workplace quality becomes a talent magnet</b>; the office acts as a cultural centre; design must support all age groups."},
+{cat:"Where Work Happens",d:"easy",sl:"Slide 47",q:"People are moving towards which type of area, where office work concentrates?",o:["Rural areas","Urban areas","Coastal areas","Industrial zones"],a:1,e:"People are moving to <b>urban areas</b> — and that is where the office work is."},
+{cat:"Where Work Happens",d:"medium",sl:"Slide 48",q:"Which of these is identified as an EMERGING category of where work happens?",o:["Home offices","Virtual workspaces (VR offices, digital twins, metaverse)","Factories","Mobile workspaces"],a:1,e:"<b>Virtual workspaces</b> — VR offices, digital twins, metaverse workplaces — are the emerging location category."},
+{cat:"Where Work Happens",d:"medium",sl:"Slide 50",q:"For office-type groups (Managers, Professionals, Clerical, etc.), where do they primarily work?",o:["Outdoor or natural worksites","Fixed indoor workspaces and home","Mobile workspaces only","Industrial production sites"],a:1,e:"Office-type groups (ISCO 1–5) work primarily in <b>fixed indoor workspaces AND home</b> — the 'and home' is the crux of the homeworking trend."},
+{cat:"Where Work Happens",d:"hard",sl:"Slide 54",q:"By roughly how much has office work and occupancy fallen since the pandemic?",o:["By about 5%","By about a third","By about two-thirds","It has risen slightly"],a:1,e:"Office occupancy has fallen by <b>roughly one third</b> — the single most important figure in Part 1."},
+{cat:"Where Work Happens",d:"medium",sl:"Slides 52-55",q:"Whose research is the course's main source on the rise of homeworking?",o:["Professor Nick Bloom, Stanford","McCrindle Research","Gensler Research Institute","The International Labour Organization"],a:0,e:"<b>Professor Nick Bloom of Stanford</b> is the recurring source for homeworking, occupancy and hybrid data."},
+{cat:"Where Work Happens",d:"medium",sl:"Slide 55",q:"What does cell-phone traffic data in offices show?",o:["Office usage is rising sharply","Actual office usage mirrors the occupancy decline","Phones are banned in modern offices","Usage is unchanged from pre-pandemic levels"],a:1,e:"<b>Cell traffic mirrors occupancy trends</b> — independent data confirms the decline in office usage."},
+{cat:"Where Work Happens",d:"hard",sl:"Slide 56",q:"Why is hybrid working described as 'not a one-size-fits-all solution'?",o:["Because it is illegal in most countries","Because the chosen model varies by role, company size and type","Because only start-ups can use it","Because employees universally reject it"],a:1,e:"Hybrid is not one-size-fits-all because the model <b>varies by role, company size and type</b> (Hopkins & Bardoel 2023; Flex Report 2024)."},
+{cat:"Where Work Happens",d:"medium",sl:"Slide 59",q:"According to Bloom's research, hybrid working has become a perceived…",o:["Luxury for executives only","'Right', ranked by employees alongside pay and other conditions","Temporary pandemic measure","Cost-saving tactic for employers"],a:1,e:"Hybrid working has become a perceived <b>'right'</b> — ranked alongside pay and other conditions."},
+{cat:"Where Work Happens",d:"hard",sl:"Slide 61",q:"What is the stated 'Impact on the Office' from the shift to hybrid working?",o:["All offices are demolished","Large lower-grade central offices lose occupancy; companies want less space and less lease risk; buildings are repurposed; smaller localised flexible offices are in demand","Office rents rise everywhere","Companies sign longer leases"],a:1,e:"Large lower-grade central offices lose occupancy; companies want <b>less space and less capital/lease risk</b>; big buildings are repurposed; <b>smaller localised flexible offices are in demand</b>."},
+{cat:"Where Work Happens",d:"medium",sl:"Slide 61",q:"8 Canada Square in London is cited as an example of what?",o:["A failed coworking brand","A large building being repurposed into mixed-use (workspace, leisure, education, culture)","The world's largest virtual office","A new flexible workspace start-up"],a:1,e:"<b>8 Canada Square</b> is a large building being repurposed into mixed-use — workspace plus leisure, entertainment, education and culture."},
+{cat:"AI and Work",d:"medium",sl:"Slides 63-64",q:"What is the purpose of the 'Ford 1916 vs Tesla 2025' comparison?",o:["To compare car prices over time","To illustrate how automation transforms productivity per worker","To show that car companies fail","To explain office leasing"],a:1,e:"Ford 1916 made ~18 cars per employee per year; the Tesla contrast illustrates how <b>automation transforms productivity per worker</b>."},
+{cat:"AI and Work",d:"easy",sl:"Slide 65",q:"Which trend is expected to have the largest impact on work of all?",o:["Urbanisation","Artificial intelligence","Demographic ageing","Climate regulation"],a:1,e:"<b>Artificial intelligence</b> is expected to have the largest impact of all workplace trends."},
+{cat:"AI and Work",d:"medium",sl:"Slide 67",q:"As technical tasks are automated, demand for which human skills is expected to surge?",o:["Manual labour skills","Leadership and social skills","Data-entry skills","Filing and clerical skills"],a:1,e:"Demand for <b>leadership and social skills</b> is expected to surge as AI absorbs technical tasks."},
+{cat:"AI and Work",d:"medium",sl:"Slide 68",q:"Which is one of the three points on 'where this is heading' with AI (Microsoft 2025)?",o:["AI will be banned from offices","You can buy intelligence 'on tap'; human-agent teams upend the org chart; every employee becomes an 'agent boss'","Offices will need no technology","Employees will work fewer hours guaranteed"],a:1,e:"The three points: <b>intelligence on tap; human-agent teams upend the org chart; every employee becomes an 'agent boss'</b>."},
+{cat:"AI and Work",d:"hard",sl:"Slide 69",q:"The Microsoft Work Trend Index reports employees are interrupted roughly how often during the 9–5?",o:["Every 2 minutes, totalling ~275 interruptions a day","Every 30 minutes","Once an hour","Twice a day"],a:0,e:"Employees are interrupted <b>every ~2 minutes</b> — about <b>275 interruptions a day</b>. Nearly half say work feels chaotic and fragmented."},
+{cat:"AI and Work",d:"medium",sl:"Slide 70",q:"Roughly what share of leaders say their companies use AI agents to fully automate workflows?",o:["About 5%","About 46%","About 90%","About 25%"],a:1,e:"Nearly half of leaders — about <b>46%</b> — say their companies use agents to fully automate workflows."},
+{cat:"AI and Work",d:"hard",sl:"Slide 72",q:"How does the course define an 'agent boss'?",o:["A manager who refuses to use AI","Someone who builds, delegates to, and manages AI agents to amplify their impact","An AI that manages humans","A recruitment agency owner"],a:1,e:"An <b>agent boss</b> builds, delegates to, and manages AI agents — working smarter and scaling faster in the age of AI."},
+{cat:"AI and Work",d:"hard",sl:"Slide 74",q:"Why does the course conclude 'flexibility is key' for employers facing AI?",o:["Because AI definitely eliminates most jobs","Because it is very unclear whether AI means more or fewer employees, or how it will manifest","Because flexible space is always cheapest","Because regulators mandate it"],a:1,e:"It is <b>very unclear whether AI leads to more or fewer employees</b> — so flexible, scalable space is the rational hedge. Uncertainty is the argument for flexibility."},
+{cat:"AI and Work",d:"medium",sl:"Slide 73",q:"What does the course say about productivity and new roles under AI?",o:["Productivity falls and all roles vanish","Productivity will increase and new human roles will be created, reliant on AI expertise plus leadership and social skills","Productivity is unaffected by AI","Only manual roles will be created"],a:1,e:"Productivity rises and <b>new human roles emerge</b> — reliant on AI expertise alongside leadership and social skills."},
+{cat:"The Perfect Storm",d:"hard",sl:"Slide 77",q:"Which causal chain captures the 'perfect storm' threatening office landlords?",o:["Higher rents → more profit → expansion","Lower occupancy → lower building value → debt repayment at risk → risk of losing the building","More AI → fewer staff → higher margins","Urbanisation → more demand → higher prices"],a:1,e:"The perfect storm: <b>lower occupancy → lower building value → debt repayment at risk → risk of losing the building</b>."},
+{cat:"The Perfect Storm",d:"hard",sl:"Slide 77",q:"Why can't building owners simply solve the problem themselves by offering flexible workspace?",o:["It is illegal for landlords","They don't know how to do it, and lack the demand generation to make it happen","Flexible workspace is unprofitable","Tenants refuse flexible terms"],a:1,e:"Flexible workspace is the cost-effective fix, <b>but owners don't know how and lack demand generation</b> — the gap is the opportunity for specialist operators."},
+{cat:"The Perfect Storm",d:"easy",sl:"Slide 78",q:"Which is one of the four defining actions of the flexible workspace solution?",o:["Sign tenants to 20-year leases","Divide the office into smaller units (private offices, coworking desks, meeting rooms)","Remove all furniture and amenities","Sell the building to an investor"],a:1,e:"The four actions: <b>divide</b> into smaller units, <b>include</b> amenities in the price, <b>offer</b> on subscription, <b>enable</b> contract changes."},
+{cat:"The Perfect Storm",d:"medium",sl:"Slide 78",q:"In the flexible workspace model, what is bundled into the price?",o:["Only the desk","Furniture, internet, utilities, front-desk staff, mail handling","Nothing — tenants pay separately","Only cleaning"],a:1,e:"The model <b>includes amenities in the price</b> — furniture, internet, utilities, front-desk staff, mail handling."},
+{cat:"The Perfect Storm",d:"medium",sl:"Slide 78",q:"On what basis is flexible workspace offered?",o:["Fixed 10-year leases only","A subscription basis, from one hour to multiple years, with contracts that can change","Outright purchase only","Annual contracts only"],a:1,e:"Flexible workspace is sold on a <b>subscription basis (1 hour to multiple years)</b>, with contracts that can change."},
+{cat:"Business Model",d:"easy",sl:"Slide 90",q:"How does a traditional lease differ from flexible workspace?",o:["A lease is fully furnished; flexible workspace is unfurnished","A lease is a long-term commitment to unfurnished space with tenant-borne fit-out and services; flexible workspace is furnished, ready-to-use, with bundled services","They are identical","A lease is always cheaper"],a:1,e:"A lease is a <b>long-term commitment to unfurnished space</b> (tenant bears fit-out and services); flexible workspace is <b>furnished, ready-to-use, with bundled services</b>."},
+{cat:"Business Model",d:"easy",sl:"Slide 90",q:"The course describes flexible workspace fundamentally as the…",o:["Financialisation of real estate","Productisation of real estate","Deregulation of leasing","Nationalisation of property"],a:1,e:"Flexible workspace is the <b>productisation of real estate</b> — space becomes a serviced product, not a long lease on an empty unit."},
+{cat:"Business Model",d:"easy",sl:"Slide 91",q:"Which is one of the four primary flexible-workspace products?",o:["Data centre","Virtual Office","Warehouse","Retail unit"],a:1,e:"The four products: <b>Office, Coworking, Virtual Office, Meeting Rooms</b>."},
+{cat:"Business Model",d:"medium",sl:"Slide 91",q:"What is a 'Virtual Office'?",o:["A VR headset workspace","A business address and phone number, with optional access to workspace","An office with no employees","A coworking desk booked online"],a:1,e:"A <b>Virtual Office</b> provides a business address and phone number, with optional workspace access."},
+{cat:"Business Model",d:"easy",sl:"Slide 92",q:"Which are the three types of customer relationship?",o:["Owner, tenant, guest","Resident, Subscription, Pay-As-You-Go","Buyer, renter, leaser","Member, visitor, partner"],a:1,e:"The three relationships: <b>Resident</b> (reserves space, month+), <b>Subscription</b> (buys the right to use space), <b>Pay-As-You-Go</b> (hourly to a few days)."},
+{cat:"Business Model",d:"medium",sl:"Slide 92",q:"The 'Resident' relationship is compared to what?",o:["A gym membership","Rental, but delivered via a service contract","Booking a hotel room","Hailing an Uber"],a:1,e:"<b>Resident</b> is like rental — delivered via a service contract. Subscription = gym membership; Pay-As-You-Go = hotels and Uber."},
+{cat:"Business Model",d:"hard",sl:"Slide 95",q:"Why is a Virtual Office sold only as a Subscription?",o:["It is the most expensive product","There is no physical occupancy to vary, so Resident and Pay-As-You-Go don't apply","Regulation forbids other models","Customers always want annual deals"],a:1,e:"A virtual office has <b>no physical space being occupied</b>, so it only works as a subscription. Meeting Rooms, by contrast, are always Pay-As-You-Go."},
+{cat:"Business Model",d:"hard",sl:"Slide 96",q:"Meeting Rooms are sold under which relationship type?",o:["Resident only","Subscription only","Pay-As-You-Go only","All three equally"],a:2,e:"Meeting Rooms are sold <b>Pay-As-You-Go</b> — booked by the hour or day. Office and Coworking can use all three relationship types."},
+{cat:"Business Model",d:"medium",sl:"Slide 97",q:"In the business model, what role do 'Services' (food & drink, upgrades, admin support) play?",o:["They are loss-leaders given away free","They are profit maximisers — high-margin revenue beyond space","They are legally required add-ons","They replace rent entirely"],a:1,e:"Services — food & drink, upgrades, customised offices, admin support — are deliberate <b>profit maximisers</b>."},
+{cat:"Business Model",d:"hard",sl:"Slide 98",q:"In the WeWork revenue analysis, what was the approximate split?",o:["Resident 60%, Services 25%, Subscription 10%, Pay-As-You-Go 5%","Services 60%, Resident 25%, Subscription 10%, PAYG 5%","Resident 25%, Subscription 25%, PAYG 25%, Services 25%","Subscription 60%, Resident 25%, Services 10%, PAYG 5%"],a:0,e:"WeWork: <b>Resident 60%, Services 25%, Subscription 10%, PAYG 5%</b>. Resident dominates, but Services is a large high-margin slice."},
+{cat:"Business Model",d:"medium",sl:"Slide 99",q:"Which statement summarises the Class 6 key takeaways?",o:["Flexible workspace is just short-term renting","Flexible workspace productises real estate via four products and three ways to buy","Only large firms can use flexible workspace","Virtual offices are the main revenue source"],a:1,e:"Key takeaways: flexible workspace <b>productises real estate</b> — four products and three ways to buy."},
+{cat:"Design — Floor Plan",d:"medium",sl:"Slide 101",q:"In the design practical, what is the total size of the workspace to be designed?",o:["34m × 44m = 1,452 sqm","10m × 10m = 100 sqm","100m × 100m = 10,000 sqm","20m × 20m = 400 sqm"],a:0,e:"The exercise uses a <b>34m × 44m = 1,452 sqm</b> floor plate, where 1 square = 1m × 1m."},
+{cat:"Design — Floor Plan",d:"hard",sl:"Slide 103",q:"According to the simple design principles, which space should be MAXIMISED?",o:["Corridors","Private office space","Open-plan coworking","Meeting rooms"],a:1,e:"<b>Maximise private office space</b> (highest-value, doubles as permanent-desk coworking); keep coworking modest; allow two meeting rooms; minimise non-revenue space."},
+{cat:"Design — Floor Plan",d:"hard",sl:"Slide 103",q:"What is the underlying logic behind the space-allocation principles?",o:["Every square metre should be open-plan","Every square metre either earns revenue or doesn't — maximise revenue-generating space, minimise dead space","Corridors should be as wide as possible","Meeting rooms generate the most revenue"],a:1,e:"<b>Every square metre either earns revenue or doesn't.</b> Good design maximises revenue-generating space and minimises dead space."},
+{cat:"Design — Floor Plan",d:"medium",sl:"Slide 103",q:"How many meeting rooms do the simple design principles recommend?",o:["None","One","Two","Five"],a:2,e:"The principles recommend space for <b>two meeting rooms</b>, alongside maximised private offices and a modest coworking/reception zone."},
+{cat:"Design — Floor Plan",d:"hard",sl:"Slide 107",q:"Which of these is a functional element that MUST be built into any design?",o:["A rooftop garden","Sound-proofing, natural light, temperature control, airflow, security, toilets, fire escapes","A branded coffee bar","A games room"],a:1,e:"Non-negotiable functional elements: <b>sound-proofing, natural light, lighting, temperature, airflow, security, toilets, fire escapes</b>."},
+{cat:"Design — Principles",d:"medium",sl:"Slide 108",q:"Beyond the floor plan, which three things must also be designed?",o:["Logo, website, business cards","Look and feel, operational processes, go-to-market model","Pricing, legal, accounting","Lighting, furniture, signage"],a:1,e:"Beyond the floor plan you must design <b>look and feel, operational processes, and the go-to-market model</b>."},
+{cat:"Design — Principles",d:"hard",sl:"Slide 109",q:"What is the counter-intuitive lesson about 'look and feel'?",o:["It is the single most important factor","It matters far less than many think; it can be delivered many ways and need not be expensive","It must always be luxurious and costly","It determines pricing directly"],a:1,e:"<b>Look and feel matters less than people think.</b> It balances function and form, can be expressed cheaply, and the front-desk hire shapes culture more than décor."},
+{cat:"Design — Principles",d:"medium",sl:"Slide 109",q:"According to the course, what most determines the culture of a workspace?",o:["The colour scheme","Who you employ at the front desk","The cost of the furniture","The building's location"],a:1,e:"<b>Who you employ at the front desk determines the culture</b> — people, not finishes, set the tone."},
+{cat:"Design — Principles",d:"medium",sl:"Slide 113",q:"Which of these is one of the operational processes that must be designed?",o:["Stock-market listing","Customer care — onboarding, service delivery, changes, off-boarding","Patent registration","Currency hedging"],a:1,e:"Operational processes: <b>customer care, staffing, facilities management, food & drink, supplies, utilities</b>."},
+{cat:"Design — Principles",d:"hard",sl:"Slide 116",q:"Why does the course stress operational processes and go-to-market models?",o:["They are legally mandated","They are often overlooked, yet they are the core of productisation","They are the cheapest part of the business","They only matter for virtual offices"],a:1,e:"They are <b>often overlooked — yet they are the core of productisation</b>: turning space into a serviced product."},
+{cat:"Design — Principles",d:"medium",sl:"Slide 114",q:"What does the Regus vs WeWork Google-search comparison illustrate?",o:["Regus is bigger than WeWork everywhere","WeWork's search interest spiked around its IPO then collapsed through bankruptcy — a caution about brand hype vs a sustainable model","Search data is irrelevant","Both brands perform identically"],a:1,e:"The trend shows WeWork's interest spiking at IPO then collapsing through bankruptcy — a <b>caution about brand hype outpacing a sustainable model</b>."},
+{cat:"Design — Principles",d:"medium",sl:"Slide 114",q:"Marketing drives enquiries through which two channels?",o:["Television and radio only","Direct (search engines, social media, direct marketing) and indirect (brokers, portals)","Word of mouth only","Government referrals"],a:1,e:"Enquiries come via <b>direct channels</b> (search engines, social media, direct marketing) and <b>indirect channels</b> (brokers, portals)."},
+{cat:"Design — Principles",d:"hard",sl:"Slide 115",q:"Customers want four things, but which three actually DRIVE the decision?",o:["Look & feel, brand, price","Location, availability, price","Availability, brand, décor","Location, brand, food quality"],a:1,e:"Customers want location, availability, price, and a nice place to work — but <b>location, availability and price drive the decision</b>."},
+{cat:"Design — Principles",d:"easy",sl:"Slide 115",q:"What is the sales process for flexible workspace?",o:["Advert → contract → move-in","Enquiry → tour → deal","Application → interview → offer","Bid → auction → purchase"],a:1,e:"The sales process is <b>enquiry → tour → deal</b>. Tours are run by centre staff or a specialist field salesforce."},
+{cat:"Design — Principles",d:"hard",sl:"Slide 115",q:"In flexible workspace pricing, what drives the price charged?",o:["The cost of the interior fit-out","The building and operating costs, plus a margin","The provider's brand prestige","The number of competitors nearby"],a:1,e:"Pricing is <b>cost-plus-margin</b>, driven by <b>building and operating costs — NOT the fit-out cost</b>. A classic exam trap."},
+{cat:"Design — Principles",d:"medium",sl:"Slide 116",q:"What does the course say about achieving the right space allocation?",o:["It is purely intuitive with no method","Space allocation drives the revenue return — and there is a formula for getting it right","Space allocation is irrelevant to revenue","Only architects can determine it"],a:1,e:"<b>Space allocation drives the revenue return — and there is a formula for getting it right.</b>"},
+{cat:"Module Synthesis",d:"medium",sl:"Slide 119",q:"What single sentence captures the module's overall conclusion?",o:["Offices are obsolete and will disappear","Unprecedented forces affecting the office are driving the productisation of office real estate","Coworking is a passing fad","Real estate investment should be avoided"],a:1,e:"The closing synthesis: <b>unprecedented forces affecting the office are driving the productisation of office real estate</b>."},
+{cat:"Module Synthesis",d:"hard",sl:"Whole course",q:"Which sequence best describes the logical spine of the whole module?",o:["Design a floor plan → pick a brand → sign tenants → collect rent","External forces hit the office → the leasing model breaks → productise real estate into flexible workspace → apply a specific business model and design logic","Buy a building → renovate → sell at a profit → repeat","Hire staff → market → cut costs → maximise occupancy"],a:1,e:"The spine: <b>external forces hit the office → the leasing model breaks → productise real estate into flexible workspace → which has a specific business model and design logic</b>."},
+{cat:"Module Synthesis",d:"hard",sl:"Whole course",q:"How does the strategy framework from the opening connect to the rest of the course?",o:["It is unrelated background material","Flexible workspace operators are the firms aligning with the drivers of transformation; traditional landlords are those that haven't","It proves offices will always succeed","It applies only to the smartphone industry"],a:1,e:"The Thematic Strategy Framework frames the module: <b>flexible workspace operators align with the drivers of transformation</b>; traditional landlords resist them and face the 'perfect storm.'"},
+{cat:"Module Synthesis",d:"medium",sl:"Slide 80",q:"What was the homework assignment that counts for 50% of the module?",o:["Write a 5,000-word essay on REITs","Conduct a 'mystery shop' of a flexible workspace provider and write a 500-word summary","Build a physical scale model of an office","Interview ten office workers"],a:1,e:"The homework was a <b>'mystery shop'</b> — touring a Regus, Spaces, Fora, WeWork or similar provider and writing a 500-word summary."},
+];
+BANK.forEach((x,i)=>{x.id=i;x.bank='main';});
+
+/* ================= HARD MODE BANK =================
+   Combination-answer questions — options are fixed (not shuffled). */
+const HARD=[
+{cat:"Strategy Framework",d:"hard",sl:"Slides 9-12",fixed:true,
+ q:"Regarding the Thematic Strategy Framework, consider: (I) it integrates foresight, positioning and the resource-based view; (II) it builds on standalone scans, audits and competitive maps with continuous alignment; (III) it anchors the firm to the external drivers of transformation reshaping its industry. Which are correct?",
+ o:["I and II only","I and III only","II and III only","All of the above"],a:3,
+ e:"<b>All three are correct.</b> The framework integrates the three classical lenses (I), goes beyond one-off scans toward continuous alignment (II), and anchors the firm to external drivers of transformation (III)."},
+{cat:"Strategy Framework",d:"hard",sl:"Slides 8-11",fixed:true,
+ q:"Which of these statements about the strategy research is/are TRUE? (I) 8,430 companies were analysed; (II) exactly 11 dominated their industry profit pool; (III) the smartphone example showed 25% share producing 78% of profit; (IV) dominators aligned early with high-growth drivers of transformation.",
+ o:["I and II only","I, II and IV only","II, III and IV only","All of the above"],a:3,
+ e:"<b>All four are correct.</b> 8,430 companies, 11 dominators (0.13%), the 25%/78% smartphone split, and early alignment with high-growth drivers — every figure checks out."},
+{cat:"Office Real Estate",d:"hard",sl:"Slides 20-21",fixed:true,
+ q:"Consider: (I) global CRE is roughly a $120Tr market; (II) about $1Tr is invested in real estate annually; (III) office investment has risen from 25% to 50% of that flow. Which is/are correct?",
+ o:["I and II only","I and III only","II only","All of the above"],a:0,
+ e:"<b>I and II only.</b> CRE ≈ $120Tr and ~$1Tr is invested annually — but office investment has <b>fallen from ~50% to ~25%</b>, not risen. Statement III reverses the direction."},
+{cat:"What is Work",d:"hard",sl:"Slides 24-27",fixed:true,
+ q:"Match the discipline to its emphasis: economics stresses effort producing goods/services for compensation; sociology stresses norms, rules and institutional structure; philosophy stresses meaning, identity and contribution. How many of these three pairings are correct?",
+ o:["None are correct","Exactly one","Exactly two","All three are correct"],a:3,
+ e:"<b>All three pairings are correct.</b> Economics → goods/services for compensation; sociology → social structure and institutions; philosophy → meaning and identity. The synthesised course definition draws on all three."},
+{cat:"What is Work",d:"hard",sl:"Slides 32-33",fixed:true,
+ q:"On the 10 Levels of Work: (I) the classification is ISCO-08 from the ILO; (II) it ranks jobs by skill level and specialisation; (III) Managers are the largest EU group; (IV) roughly 50–65% of the workforce are office users. Which are TRUE?",
+ o:["I, II and IV only","I, III and IV only","II and III only","All of the above"],a:0,
+ e:"<b>I, II and IV only.</b> ISCO-08/ILO, skill-plus-specialisation, and the 50–65% office-user share are all correct. But the largest EU group is <b>Professionals (21.4%)</b>, not Managers (4.2%) — III is false."},
+{cat:"Who are the Workers",d:"hard",sl:"Slides 41-42",fixed:true,
+ q:"Which is/are stated experiences of YOUNGER workers (Millennials, Gen Z, Gen Alpha) in developed economies? (I) longer working lives; (II) flexible/phased retirement as the new norm; (III) higher tax burden; (IV) global mobility for better work-life balance.",
+ o:["I and III only","I, III and IV only","II and IV only","All of the above"],a:1,
+ e:"<b>I, III and IV only.</b> Longer working lives, higher tax burden and global mobility apply to younger workers. <b>Flexible/phased retirement (II) is an OLDER-worker</b> experience — a deliberate cross-over distractor."},
+{cat:"Who are the Workers",d:"hard",sl:"Slides 39-45",fixed:true,
+ q:"Consider: (I) in the Japan vs Nigeria contrast, Japan's workforce is shrinking and ageing; (II) the six-generations lens comes from McCrindle Research; (III) a shrinking workforce makes workplace quality a talent magnet. Which are correct?",
+ o:["I only","I and II only","II and III only","All of the above"],a:3,
+ e:"<b>All three are correct.</b> Japan = shrinking/ageing workforce; the generations lens is McCrindle Research; and demographic shrinkage turns workplace quality into a talent magnet."},
+{cat:"Where Work Happens",d:"hard",sl:"Slides 52-61",fixed:true,
+ q:"On homeworking and hybrid: (I) office occupancy has fallen by roughly a third; (II) the main data source is Nick Bloom of Stanford; (III) hybrid working is a one-size-fits-all model; (IV) hybrid has become a perceived 'right' alongside pay. Which are TRUE?",
+ o:["I, II and IV only","I and II only","II, III and IV only","All of the above"],a:0,
+ e:"<b>I, II and IV only.</b> The one-third occupancy fall, Bloom as the source, and hybrid as a perceived 'right' are all correct. Statement III is false — hybrid is explicitly <b>NOT one-size-fits-all</b>."},
+{cat:"Where Work Happens",d:"hard",sl:"Slide 61",fixed:true,
+ q:"Which is/are stated 'Impact on the Office' consequences of hybrid working? (I) large lower-grade central offices lose occupancy; (II) companies want to tie up MORE capital and lease liability; (III) big buildings are repurposed (e.g. 8 Canada Square); (IV) smaller localised flexible offices are in demand.",
+ o:["I, III and IV only","I and IV only","I, II and III only","All of the above"],a:0,
+ e:"<b>I, III and IV only.</b> Occupancy falls, buildings are repurposed, and small flexible offices are in demand. Statement II is reversed — companies want <b>less</b> capital and lease-liability risk on their balance sheets."},
+{cat:"AI and Work",d:"hard",sl:"Slides 65-74",fixed:true,
+ q:"On AI's impact: (I) AI is expected to have the largest impact of all trends; (II) demand for leadership and social skills will surge; (III) the course is certain AI means fewer employees; (IV) for employers, flexibility is key. Which are correct?",
+ o:["I, II and IV only","I and II only","I, III and IV only","All of the above"],a:0,
+ e:"<b>I, II and IV only.</b> AI as the largest trend, surging demand for social/leadership skills, and flexibility for employers are all correct. Statement III is false — the course stresses it is <b>very unclear</b> whether AI means more or fewer employees."},
+{cat:"AI and Work",d:"hard",sl:"Slides 68-72",fixed:true,
+ q:"From the Microsoft Work Trend Index 2025: (I) employees face ~275 interruptions a day; (II) ~46% of leaders use agents to fully automate workflows; (III) an 'agent boss' builds, delegates to and manages AI agents; (IV) intelligence can be bought 'on tap'. How many are correct?",
+ o:["Exactly one","Exactly two","Exactly three","All four are correct"],a:3,
+ e:"<b>All four are correct.</b> 275 daily interruptions, ~46% of leaders automating with agents, the 'agent boss' definition, and 'intelligence on tap' — every Microsoft figure and concept checks out."},
+{cat:"The Perfect Storm",d:"hard",sl:"Slide 77",fixed:true,
+ q:"The 'perfect storm' chain runs: lower occupancy → lower building value → debt repayment at risk → risk of losing the building. Which links in this chain are stated by the course?",
+ o:["Only the first and last links","Only the first two links","None of the links as stated","All four links, in this exact order"],a:3,
+ e:"<b>All four links, in this exact order.</b> This causal chain is the hinge of the whole course — reproduce it exactly: occupancy → value → debt risk → losing the building."},
+{cat:"The Perfect Storm",d:"hard",sl:"Slides 77-78",fixed:true,
+ q:"Consider: (I) building owners often don't know how to offer flexible workspace; (II) they lack the demand generation to make it happen; (III) flexible workspace is the most cost-effective way to solve the occupancy problem. Which are correct?",
+ o:["I only","I and II only","III only","All of the above"],a:3,
+ e:"<b>All three are correct.</b> Owners lack both the know-how (I) and the demand generation (II), even though flexible workspace is the most cost-effective fix (III) — which is precisely the gap specialist operators fill."},
+{cat:"The Perfect Storm",d:"hard",sl:"Slide 78",fixed:true,
+ q:"Which of these are among the four defining actions of the flexible workspace solution? (I) divide the office into smaller units; (II) include amenities in the price; (III) offer on a subscription basis; (IV) enable changes to the contract.",
+ o:["I, II and III only","I, III and IV only","II, III and IV only","All of the above"],a:3,
+ e:"<b>All four are correct.</b> Divide, include amenities, offer on subscription, and enable contract changes — these are exactly the four actions of productisation."},
+{cat:"Business Model",d:"hard",sl:"Slides 91-96",fixed:true,
+ q:"On products and relationships: (I) the four products are Office, Coworking, Virtual Office, Meeting Rooms; (II) the three relationships are Resident, Subscription, Pay-As-You-Go; (III) a Virtual Office is sold only as a Subscription; (IV) Meeting Rooms are sold only Pay-As-You-Go. Which are TRUE?",
+ o:["I and II only","I, II and III only","II, III and IV only","All of the above"],a:3,
+ e:"<b>All four are correct.</b> Four products, three relationships, Virtual Office = Subscription only, Meeting Rooms = Pay-As-You-Go only. This is the core of the business model."},
+{cat:"Business Model",d:"hard",sl:"Slide 98",fixed:true,
+ q:"In the WeWork revenue analysis, which figures are correct? (I) Resident 60%; (II) Services 25%; (III) Subscription 10%; (IV) Pay-As-You-Go 5%.",
+ o:["I and II only","I, II and III only","None are correct","All of the above"],a:3,
+ e:"<b>All of the above.</b> WeWork's split: Resident 60%, Services 25%, Subscription 10%, Pay-As-You-Go 5%. Note Services (25%) is the second-largest stream."},
+{cat:"Business Model",d:"hard",sl:"Slides 90-97",fixed:true,
+ q:"Which statements about the business model are TRUE? (I) flexible workspace is the 'productisation of real estate'; (II) a traditional lease is for furnished, ready-to-use space; (III) Services such as food, upgrades and admin support act as profit maximisers.",
+ o:["I and III only","I and II only","II and III only","All of the above"],a:0,
+ e:"<b>I and III only.</b> Productisation (I) and Services as profit maximisers (III) are correct. Statement II is reversed — a traditional lease is <b>unfurnished</b>; it is flexible workspace that is furnished and ready-to-use."},
+{cat:"Design — Floor Plan",d:"hard",sl:"Slides 101-107",fixed:true,
+ q:"On the design practical: (I) the floor plate is 34m × 44m = 1,452 sqm; (II) private office space should be maximised; (III) the principles recommend two meeting rooms; (IV) corridors and non-revenue space should be minimised. Which are correct?",
+ o:["I, II and III only","II, III and IV only","I, II and IV only","All of the above"],a:3,
+ e:"<b>All four are correct.</b> 1,452 sqm floor plate, maximise private offices, two meeting rooms, minimise corridors — the full space-allocation logic."},
+{cat:"Design — Principles",d:"hard",sl:"Slide 109",fixed:true,
+ q:"Regarding 'look and feel', which statements are TRUE? (I) it matters far less than many people think; (II) it is the single most important design factor; (III) scent and music can make a huge difference; (IV) who you employ at the front desk determines the culture.",
+ o:["I, III and IV only","I and IV only","II, III and IV only","All of the above"],a:0,
+ e:"<b>I, III and IV only.</b> Look and feel matters less than assumed (I), scent/music matter (III), and the front-desk hire shapes culture (IV). Statement II directly contradicts the course's counter-intuitive lesson."},
+{cat:"Design — Principles",d:"hard",sl:"Slide 115",fixed:true,
+ q:"On go-to-market: (I) the sales process is enquiry → tour → deal; (II) customers want location, availability, price and a nice place to work; (III) location, availability and price drive the decision; (IV) pricing is driven by the cost of the fit-out. Which are correct?",
+ o:["I, II and III only","I and III only","II, III and IV only","All of the above"],a:0,
+ e:"<b>I, II and III only.</b> The sales process, the four wants, and the three decision-drivers are all correct. Statement IV is the classic trap — pricing is driven by <b>building and operating costs, NOT fit-out cost</b>."},
+{cat:"Design — Principles",d:"hard",sl:"Slide 113",fixed:true,
+ q:"Which of these are operational processes the course says must be designed? (I) customer care; (II) staffing; (III) facilities management; (IV) utilities.",
+ o:["I and II only","I, II and III only","I, III and IV only","All of the above"],a:3,
+ e:"<b>All four are correct.</b> Customer care, staffing, facilities management, food & drink, supplies and utilities — all six operational processes, and these four are among them."},
+{cat:"Module Synthesis",d:"hard",sl:"Whole course",fixed:true,
+ q:"Which statements capture the module's core argument? (I) unprecedented forces are driving the productisation of office real estate; (II) flexible workspace operators are firms aligning with the drivers of transformation; (III) the traditional leasing model no longer works; (IV) offices are obsolete and will disappear entirely.",
+ o:["I, II and III only","I and III only","I, II and IV only","All of the above"],a:0,
+ e:"<b>I, II and III only.</b> The productisation thesis, the strategy-framework link, and the breakdown of the leasing model are all core. Statement IV overstates it — the course argues offices are <b>transformed and productised</b>, not abolished."},
+];
+HARD.forEach((x,i)=>{x.id=1000+i;x.bank='hard';});
+
+const ALL=BANK.concat(HARD);
+const byId={};ALL.forEach(q=>byId[q.id]=q);
+
+/* ================= PERSISTENCE ================= */
+const STORE_KEY='cfw_revision_v2';
+let state={answers:{},flags:{},shaky:{},attempts:{}};
+try{
+  const raw=localStorage.getItem(STORE_KEY);
+  if(raw) state=Object.assign({answers:{},flags:{},shaky:{},attempts:{}},JSON.parse(raw));
+}catch(e){}
+function save(){try{localStorage.setItem(STORE_KEY,JSON.stringify(state));}catch(e){}}
+
+/* ================= HELPERS ================= */
+const cats=[...new Set(ALL.map(x=>x.cat))];
+const diffs=["easy","medium","hard"];
+const letters=['A','B','C','D'];
+const $=id=>document.getElementById(id);
+function shuffle(arr){const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+/* ---- build a question card ----
+   opts: {mode:'practice'|'review'|'mock', study:bool, mockIdx:int,
+          locked:fn, onPick:fn, onAnswer:fn, rerender:fn} */
+function buildQuestionCard(item,index,opts){
+  opts=opts||{};
+  const card=document.createElement('div');
+  card.className='q'+(state.flags[item.id]?' flagged':'')+(opts.study?' study':'');
+  card.tabIndex=0;
+  card.setAttribute('role','group');
+  card.dataset.qid=item.id;
+  if(opts.mockIdx!=null) card.dataset.mockidx=opts.mockIdx;
+  card.setAttribute('aria-label','Question '+(index+1));
+
+  // option display order — shuffle unless the question is fixed-format
+  let order=item.o.map((_,i)=>i);
+  if(!item.fixed) order=shuffle(order);
+  const correctDisplay=order.indexOf(item.a);
+
+  const dl=item.d.charAt(0).toUpperCase()+item.d.slice(1);
+  const ans=state.answers[item.id];
+  const attempts=state.attempts[item.id]||0;
+  const tags=[];
+  if(ans&&!ans.correct) tags.push('<span class="tagdot wrong">Got wrong</span>');
+  if(state.shaky[item.id]) tags.push('<span class="tagdot shaky">Shaky</span>');
+  if(attempts>1) tags.push('<span class="tagdot attempt">Attempt '+attempts+'</span>');
+  if(opts.study) tags.push('<span class="tagdot studytag">Study</span>');
+
+  card.innerHTML=`
+    <div class="q-meta">
+      <span class="pill ${item.d}">${dl}</span>
+      <span class="slideref">${item.sl}</span>
+      ${tags.join('')}
+    </div>
+    <div class="q-head">
+      <div class="q-num" data-d="${item.d}">${index+1}</div>
+      <div class="q-text">${item.q}</div>
+      <button class="flagbtn ${state.flags[item.id]?'on':''}" aria-label="Flag this question for review" aria-pressed="${!!state.flags[item.id]}">&#9873;</button>
+    </div>`;
+  const flagBtn=card.querySelector('.flagbtn');
+  flagBtn.onclick=()=>{
+    state.flags[item.id]=!state.flags[item.id];
+    save();
+    flagBtn.classList.toggle('on',state.flags[item.id]);
+    flagBtn.setAttribute('aria-pressed',!!state.flags[item.id]);
+    card.classList.toggle('flagged',state.flags[item.id]);
+    refreshBadges();
+    if(opts.onPick) opts.onPick();
+  };
+
+  const optWrap=document.createElement('div');
+  optWrap.setAttribute('role','radiogroup');
+  order.forEach((origIdx,displayPos)=>{
+    const b=document.createElement('button');
+    b.className='opt';
+    b.setAttribute('role','radio');
+    b.setAttribute('aria-checked','false');
+    b.innerHTML=`<span class="letter">${letters[displayPos]}</span>${item.o[origIdx]}`;
+    optWrap.appendChild(b);
+  });
+  card.appendChild(optWrap);
+  const buttons=[...optWrap.querySelectorAll('.opt')];
+
+  const exp=document.createElement('div');
+  exp.className='explain';
+  exp.innerHTML=item.e;
+  card.appendChild(exp);
+
+  // action row (shaky / retry / test-myself) — hidden until revealed
+  const actionRow=document.createElement('div');
+  actionRow.className='actionrow hidden';
+  const lbl=document.createElement('span');
+  lbl.className='lbl';lbl.textContent='Not fully confident?';
+  const sb=document.createElement('button');
+  sb.className='minibtn'+(state.shaky[item.id]?' on':'');
+  sb.textContent=state.shaky[item.id]?'Marked shaky':'Mark as shaky';
+  sb.onclick=()=>{
+    state.shaky[item.id]=!state.shaky[item.id];save();
+    sb.classList.toggle('on',state.shaky[item.id]);
+    sb.textContent=state.shaky[item.id]?'Marked shaky':'Mark as shaky';
+    refreshBadges();
+  };
+  actionRow.appendChild(lbl);
+  actionRow.appendChild(sb);
+  let retryBtn=null;
+  if(opts.mode!=='mock'&&!opts.study){
+    retryBtn=document.createElement('button');
+    retryBtn.className='minibtn retry';
+    retryBtn.textContent='Try again';
+    actionRow.appendChild(retryBtn);
+  }
+  let testBtn=null;
+  if(opts.study){
+    testBtn=document.createElement('button');
+    testBtn.className='minibtn test';
+    testBtn.textContent='Test myself on this';
+    actionRow.appendChild(testBtn);
+  }
+  card.appendChild(actionRow);
+
+  function reveal(showPick){
+    buttons.forEach((b,dp)=>{
+      b.disabled=true;
+      if(dp===correctDisplay){b.classList.add('correct');b.setAttribute('aria-checked','true');}
+      if(showPick){
+        const a=state.answers[item.id];
+        if(a){
+          const pickedDisplay=order.indexOf(a.picked);
+          if(pickedDisplay===dp&&!a.correct) b.classList.add('wrong');
+        }
+      }
+    });
+    exp.classList.add('show');
+    actionRow.classList.remove('hidden');
+  }
+  function resetCard(){
+    delete state.answers[item.id];
+    save();
+    buttons.forEach(b=>{b.disabled=false;b.classList.remove('correct','wrong','picked');b.setAttribute('aria-checked','false');});
+    exp.classList.remove('show');
+    actionRow.classList.add('hidden');
+    const wt=card.querySelector('.tagdot.wrong');if(wt) wt.remove();
+    if(opts.onAnswer) opts.onAnswer();
+    refreshBadges();
+    card.focus();
+  }
+  if(retryBtn) retryBtn.onclick=resetCard;
+  if(testBtn&&opts.rerender) testBtn.onclick=()=>opts.rerender(false);
+
+  if(opts.mode==='mock'){
+    buttons.forEach((b,dp)=>{
+      b.onclick=()=>{
+        if(opts.locked&&opts.locked()) return;
+        state._mockPicks=state._mockPicks||{};
+        state._mockPicks[item.id]=order[dp];
+        buttons.forEach(x=>{x.classList.remove('picked');x.setAttribute('aria-checked','false');});
+        b.classList.add('picked');b.setAttribute('aria-checked','true');
+        if(opts.onPick) opts.onPick();
+      };
+    });
+    if(state._mockPicks&&state._mockPicks[item.id]!=null){
+      const dp=order.indexOf(state._mockPicks[item.id]);
+      if(dp>=0){buttons[dp].classList.add('picked');buttons[dp].setAttribute('aria-checked','true');}
+    }
+    card._reveal=()=>reveal(true);
+  } else if(opts.study){
+    // study mode: reveal answer immediately, record nothing
+    reveal(false);
+  } else {
+    if(state.answers[item.id]!=null) reveal(true);
+    buttons.forEach((b,dp)=>{
+      b.onclick=()=>{
+        if(state.answers[item.id]!=null) return;
+        const origIdx=order[dp];
+        const correct=origIdx===item.a;
+        state.answers[item.id]={picked:origIdx,correct};
+        state.attempts[item.id]=(state.attempts[item.id]||0)+1;
+        save();
+        reveal(true);
+        if(opts.onAnswer) opts.onAnswer();
+        refreshBadges();refreshHeader();
+      };
+    });
+  }
+
+  // keyboard support
+  card.addEventListener('keydown',e=>{
+    const k=e.key.toLowerCase();
+    if(['1','2','3','4'].includes(k)){
+      const i=+k-1;
+      if(buttons[i]&&!buttons[i].disabled){buttons[i].click();e.preventDefault();}
+    } else if(['a','b','c','d'].includes(k)){
+      const i=letters.map(x=>x.toLowerCase()).indexOf(k);
+      if(buttons[i]&&!buttons[i].disabled){buttons[i].click();e.preventDefault();}
+    } else if(k==='f'){flagBtn.click();e.preventDefault();}
+    else if(k==='r'){if(retryBtn&&!actionRow.classList.contains('hidden')){retryBtn.click();e.preventDefault();}}
+    else if(e.key==='ArrowDown'){focusSiblingCard(card,1);e.preventDefault();}
+    else if(e.key==='ArrowUp'){focusSiblingCard(card,-1);e.preventDefault();}
+  });
+  return card;
+}
+function focusSiblingCard(card,dir){
+  const all=[...card.parentElement.querySelectorAll('.q')];
+  const i=all.indexOf(card);
+  const next=all[i+dir];
+  if(next){next.focus();next.scrollIntoView({block:'center',behavior:'smooth'});}
+}
+
+/* ================= HEADER / BADGES ================= */
+function refreshHeader(){
+  const mastered=ALL.filter(q=>state.answers[q.id]&&state.answers[q.id].correct).length;
+  $('masteryNum').textContent=mastered;
+  $('masteryTotal').textContent=ALL.length;
+  $('masteryBar').style.width=(mastered/ALL.length*100)+'%';
+}
+function refreshBadges(){
+  const n=Object.keys(state.flags).filter(k=>state.flags[k]).length
+         +Object.keys(state.answers).filter(k=>!state.answers[k].correct).length;
+  $('reviewBadge').textContent=n;
+}
+
+/* ================= MODE SWITCHING ================= */
+let currentMode='practice';
+document.querySelectorAll('.tab').forEach(t=>{
+  t.onclick=()=>{
+    currentMode=t.dataset.mode;
+    document.querySelectorAll('.tab').forEach(x=>{x.classList.toggle('on',x===t);x.setAttribute('aria-selected',x===t);});
+    ['practice','review','hard','mock','stats'].forEach(m=>$(m+'View').classList.toggle('hidden',m!==currentMode));
+    if(currentMode==='practice') renderPractice();
+    if(currentMode==='review') renderReview();
+    if(currentMode==='hard') renderHard();
+    if(currentMode==='stats') renderStats();
+  };
+});
+
+/* ================= SESSION SUMMARY ================= */
+function renderSessionSummary(containerId,list){
+  const box=$(containerId);box.innerHTML='';
+  if(!list.length) return;
+  const answered=list.filter(it=>state.answers[it.id]!=null);
+  if(answered.length<list.length) return; // only when the whole visible set is done
+  const correct=answered.filter(it=>state.answers[it.id].correct).length;
+  const pct=Math.round(correct/answered.length*100);
+  // weakest topics within this set
+  const byTopic={};
+  answered.forEach(it=>{
+    byTopic[it.cat]=byTopic[it.cat]||{c:0,t:0};
+    byTopic[it.cat].t++;
+    if(state.answers[it.id].correct) byTopic[it.cat].c++;
+  });
+  const weak=Object.keys(byTopic).filter(c=>byTopic[c].c/byTopic[c].t<0.7)
+    .sort((a,b)=>(byTopic[a].c/byTopic[a].t)-(byTopic[b].c/byTopic[b].t));
+  const div=document.createElement('div');
+  div.className='summary';
+  let msg;
+  if(pct===100) msg="Perfect run through this set. Try shuffling, or move to Hard Mode.";
+  else if(pct>=80) msg="Strong. Use the Review tab to mop up the few you missed.";
+  else msg="Worth another pass — retry the ones you missed, or revisit the study guide.";
+  div.innerHTML=`<h3>Section complete</h3>
+    <div class="sbig">${correct}/${answered.length} <span style="font-size:1rem;color:var(--muted)">(${pct}%)</span></div>
+    <p>${msg}${weak.length?' Weakest here: <b>'+weak.slice(0,3).join(', ')+'</b>.':''}</p>`;
+  box.appendChild(div);
+}
+
+/* ================= PRACTICE ================= */
+let pPool=BANK.slice();
+let activeCats=new Set(),activeDiffs=new Set();
+(function(){
+  const fWrap=$('filters');
+  const allC=mkChip('All topics',true);allC.onclick=()=>{activeCats.clear();syncPracticeChips();renderPractice();};
+  fWrap.appendChild(allC);
+  cats.forEach(c=>{const b=mkChip(c);b.dataset.cat=c;b.onclick=()=>{activeCats.has(c)?activeCats.delete(c):activeCats.add(c);syncPracticeChips();renderPractice();};fWrap.appendChild(b);});
+  const dWrap=$('diffFilters');
+  const allD=mkChip('All levels',true);allD.dataset.all='diff';allD.onclick=()=>{activeDiffs.clear();syncPracticeChips();renderPractice();};
+  dWrap.appendChild(allD);
+  diffs.forEach(d=>{const b=mkChip(d.charAt(0).toUpperCase()+d.slice(1));b.dataset.diff=d;b.onclick=()=>{activeDiffs.has(d)?activeDiffs.delete(d):activeDiffs.add(d);syncPracticeChips();renderPractice();};dWrap.appendChild(b);});
+})();
+function mkChip(label,on){const b=document.createElement('button');b.className='chip'+(on?' on':'');b.textContent=label;return b;}
+function syncPracticeChips(){
+  $('filters').querySelectorAll('.chip').forEach(c=>{
+    if(c.dataset.cat) c.classList.toggle('on',activeCats.has(c.dataset.cat));
+    else c.classList.toggle('on',activeCats.size===0);
+  });
+  $('diffFilters').querySelectorAll('.chip').forEach(c=>{
+    if(c.dataset.diff) c.classList.toggle('on',activeDiffs.has(c.dataset.diff));
+    else c.classList.toggle('on',activeDiffs.size===0);
+  });
+}
+$('shuffleBtn').onclick=()=>{pPool=shuffle(pPool);renderPractice();};
+$('practiceRestart').onclick=()=>{
+  if(!confirm('Clear your answers for all main-bank questions so you can re-attempt them? (Flags and shaky tags are kept.)')) return;
+  BANK.forEach(it=>delete state.answers[it.id]);save();renderPractice();refreshBadges();refreshHeader();
+};
+$('practiceStudy').onchange=renderPractice;
+$('hideAnswered').onchange=renderPractice;
+$('flaggedOnly').onchange=renderPractice;
+
+function renderPractice(){
+  const quiz=$('practiceQuiz');quiz.innerHTML='';
+  const study=$('practiceStudy').checked;
+  const hideAns=$('hideAnswered').checked;
+  const flagOnly=$('flaggedOnly').checked;
+  const list=pPool.filter(it=>{
+    if(activeCats.size&&!activeCats.has(it.cat)) return false;
+    if(activeDiffs.size&&!activeDiffs.has(it.d)) return false;
+    if(hideAns&&state.answers[it.id]!=null) return false;
+    if(flagOnly&&!state.flags[it.id]) return false;
+    return true;
+  });
+  $('shownCount').textContent=list.length+' shown';
+  if(!list.length){quiz.innerHTML='<div class="empty">No questions match these filters.</div>';$('practiceSummary').innerHTML='';updatePracticeBar();return;}
+  let lastCat='';
+  list.forEach((item,idx)=>{
+    if(item.cat!==lastCat){const tag=document.createElement('div');tag.className='section-tag';tag.textContent=item.cat;quiz.appendChild(tag);lastCat=item.cat;}
+    const card=buildQuestionCard(item,idx,{
+      mode:'practice',study,
+      onAnswer:()=>{updatePracticeBar();renderSessionSummary('practiceSummary',list);},
+      rerender:(s)=>{const fresh=buildQuestionCard(item,idx,{mode:'practice',study:s,onAnswer:()=>{updatePracticeBar();renderSessionSummary('practiceSummary',list);},rerender:card._rerender});card.replaceWith(fresh);}
+    });
+    quiz.appendChild(card);
+  });
+  updatePracticeBar();
+  if(!study) renderSessionSummary('practiceSummary',list); else $('practiceSummary').innerHTML='';
+}
+function updatePracticeBar(){
+  const ids=BANK.map(x=>x.id).filter(id=>state.answers[id]!=null);
+  const score=ids.filter(id=>state.answers[id].correct).length;
+  $('scoreNum').textContent=score;
+  $('answeredTotal').textContent=ids.length;
+  $('pbar').style.width=(ids.length/BANK.length*100)+'%';
+}
+
+/* ================= REVIEW ================= */
+let reviewBuckets=new Set(['flagged','wrong','shaky']);
+let rPool=ALL.slice();
+(function(){
+  const wrap=$('reviewFilters');
+  [['flagged','Flagged'],['wrong','Got wrong'],['shaky','Shaky']].forEach(([k,label])=>{
+    const b=mkChip(label,true);b.dataset.bucket=k;
+    b.onclick=()=>{
+      reviewBuckets.has(k)?reviewBuckets.delete(k):reviewBuckets.add(k);
+      if(reviewBuckets.size===0) reviewBuckets.add(k);
+      wrap.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',reviewBuckets.has(c.dataset.bucket)));
+      renderReview();
+    };
+    wrap.appendChild(b);
+  });
+})();
+$('reviewShuffle').onclick=()=>{rPool=shuffle(rPool);renderReview();};
+function inReviewBucket(it){
+  if(reviewBuckets.has('flagged')&&state.flags[it.id]) return true;
+  if(reviewBuckets.has('wrong')&&state.answers[it.id]&&!state.answers[it.id].correct) return true;
+  if(reviewBuckets.has('shaky')&&state.shaky[it.id]) return true;
+  return false;
+}
+function reviewPriority(it){
+  const wrong=state.answers[it.id]&&!state.answers[it.id].correct;
+  const shaky=state.shaky[it.id];
+  if(wrong&&shaky) return 0;
+  if(wrong) return 1;
+  if(shaky) return 2;
+  return 3; // flagged-only
+}
+function renderReview(){
+  const quiz=$('reviewQuiz');quiz.innerHTML='';
+  const list=rPool.filter(inReviewBucket)
+    .sort((a,b)=>reviewPriority(a)-reviewPriority(b));
+  $('reviewCount').textContent=list.length+' question'+(list.length===1?'':'s')+' to review';
+  if(!list.length){
+    quiz.innerHTML='<div class="empty">Nothing here yet. Flag questions with the &#9873; icon — wrong answers and shaky tags also collect here automatically.</div>';
+    return;
+  }
+  list.forEach((item,idx)=>{
+    quiz.appendChild(buildQuestionCard(item,idx,{mode:'review',onAnswer:()=>{updatePracticeBar();updateHardBar();refreshHeader();}}));
+  });
+}
+
+/* ================= HARD MODE ================= */
+let hPool=HARD.slice();
+let hardCats=new Set();
+(function(){
+  const wrap=$('hardFilters');
+  const allC=mkChip('All topics',true);allC.onclick=()=>{hardCats.clear();syncHardChips();renderHard();};
+  wrap.appendChild(allC);
+  [...new Set(HARD.map(x=>x.cat))].forEach(c=>{
+    const b=mkChip(c);b.dataset.cat=c;
+    b.onclick=()=>{hardCats.has(c)?hardCats.delete(c):hardCats.add(c);syncHardChips();renderHard();};
+    wrap.appendChild(b);
+  });
+})();
+function syncHardChips(){
+  $('hardFilters').querySelectorAll('.chip').forEach(c=>{
+    if(c.dataset.cat) c.classList.toggle('on',hardCats.has(c.dataset.cat));
+    else c.classList.toggle('on',hardCats.size===0);
+  });
+}
+$('hardShuffle').onclick=()=>{hPool=shuffle(hPool);renderHard();};
+$('hardRestart').onclick=()=>{
+  if(!confirm('Clear your answers for all Hard Mode questions so you can re-attempt them? (Flags and shaky tags are kept.)')) return;
+  HARD.forEach(it=>delete state.answers[it.id]);save();renderHard();refreshBadges();refreshHeader();
+};
+$('hardStudy').onchange=renderHard;
+$('hardHideAnswered').onchange=renderHard;
+$('hardFlaggedOnly').onchange=renderHard;
+function renderHard(){
+  const quiz=$('hardQuiz');quiz.innerHTML='';
+  const study=$('hardStudy').checked;
+  const hideAns=$('hardHideAnswered').checked;
+  const flagOnly=$('hardFlaggedOnly').checked;
+  const list=hPool.filter(it=>{
+    if(hardCats.size&&!hardCats.has(it.cat)) return false;
+    if(hideAns&&state.answers[it.id]!=null) return false;
+    if(flagOnly&&!state.flags[it.id]) return false;
+    return true;
+  });
+  $('hardCount').textContent=list.length+' shown';
+  if(!list.length){quiz.innerHTML='<div class="empty">No questions match these filters.</div>';$('hardSummary').innerHTML='';updateHardBar();return;}
+  list.forEach((item,idx)=>{
+    const card=buildQuestionCard(item,idx,{
+      mode:'practice',study,
+      onAnswer:()=>{updateHardBar();renderSessionSummary('hardSummary',list);},
+      rerender:(s)=>{const fresh=buildQuestionCard(item,idx,{mode:'practice',study:s,onAnswer:()=>{updateHardBar();renderSessionSummary('hardSummary',list);},rerender:card._rerender});card.replaceWith(fresh);}
+    });
+    quiz.appendChild(card);
+  });
+  updateHardBar();
+  if(!study) renderSessionSummary('hardSummary',list); else $('hardSummary').innerHTML='';
+}
+function updateHardBar(){
+  const ids=HARD.map(x=>x.id).filter(id=>state.answers[id]!=null);
+  const score=ids.filter(id=>state.answers[id].correct).length;
+  $('hardScoreNum').textContent=score;
+  $('hardTotal').textContent=ids.length;
+  $('hardPbar').style.width=(ids.length/HARD.length*100)+'%';
+}
+
+/* ================= TOPIC WEAKNESS (for smarter mocks) ================= */
+function topicAccuracy(){
+  const acc={};
+  cats.forEach(c=>{
+    const qs=ALL.filter(q=>q.cat===c&&state.answers[q.id]!=null);
+    acc[c]= qs.length? qs.filter(q=>state.answers[q.id].correct).length/qs.length : null;
+  });
+  return acc;
+}
+
+/* ================= MOCK EXAM ================= */
+let mockSet=[],mockTimerId=null,mockStart=0,mockDeadline=0,mockTotalSecs=0,mockMode='off',mockSubmitted=false;
+$('mockTimer').onchange=()=>{$('mockMinsWrap').style.display=$('mockTimer').value==='countdown'?'flex':'none';};
+$('startMock').onclick=startMock;
+$('newMock').onclick=()=>{$('mockResult').classList.remove('show');$('mockRunning').classList.add('hidden');$('mockSetup').classList.remove('hidden');};
+$('submitMock').onclick=()=>submitMock(false);
+$('submitMock2').onclick=()=>submitMock(false);
+$('jumpUnanswered').onclick=()=>{
+  const picks=state._mockPicks||{};
+  for(let i=0;i<mockSet.length;i++){
+    if(picks[mockSet[i].id]==null){
+      const el=document.querySelector('[data-mockidx="'+i+'"]');
+      if(el){el.scrollIntoView({block:'center',behavior:'smooth'});el.focus();}
+      return;
+    }
+  }
+  alert('All questions answered.');
+};
+$('reviewMockWrong').onclick=()=>{
+  // do NOT pollute manual flags — Review's "wrong" bucket already collects misses
+  reviewBuckets=new Set(['wrong']);
+  $('reviewFilters').querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',reviewBuckets.has(c.dataset.bucket)));
+  document.querySelector('.tab[data-mode="review"]').click();
+};
+
+function startMock(){
+  mockSubmitted=false;
+  const len=parseInt($('mockLen').value);
+  const candidates=$('mockIncludeHard').checked?ALL.slice():BANK.slice();
+  const realLen=Math.min(len,candidates.length);
+  let pool;
+  if($('mockWeakFocus').checked){
+    const acc=topicAccuracy();
+    // weakness weight: unknown topics ~0.5, known topics 1-accuracy
+    const scored=candidates.map(q=>{
+      const a=acc[q.cat];
+      const weak=(a==null)?0.5:(1-a);
+      return {q,key:weak+Math.random()*0.6};
+    });
+    scored.sort((x,y)=>y.key-x.key);
+    pool=scored.slice(0,realLen).map(s=>s.q);
+    pool=shuffle(pool);
+  } else if($('mockDiffMix').checked){
+    const byD={easy:[],medium:[],hard:[]};
+    candidates.forEach(x=>byD[x.d].push(x));
+    pool=[];
+    diffs.forEach(d=>{
+      const share=Math.round(realLen*byD[d].length/candidates.length);
+      pool=pool.concat(shuffle(byD[d]).slice(0,share));
+    });
+    if(pool.length<realLen){
+      const extra=shuffle(candidates.filter(x=>!pool.includes(x)));
+      pool=pool.concat(extra.slice(0,realLen-pool.length));
+    }
+    pool=shuffle(pool).slice(0,realLen);
+  } else {
+    pool=shuffle(candidates).slice(0,realLen);
+  }
+  mockSet=pool;
+  state._mockPicks={};
+  const quiz=$('mockQuiz');quiz.innerHTML='';
+  mockSet.forEach((item,idx)=>{
+    quiz.appendChild(buildQuestionCard(item,idx,{
+      mode:'mock',mockIdx:idx,
+      locked:()=>mockSubmitted,
+      onPick:()=>{updateMockMeta();updateMockNav();}
+    }));
+  });
+  buildMockNav();
+  $('mockSetup').classList.add('hidden');
+  $('mockResult').classList.remove('show');
+  $('mockRunning').classList.remove('hidden');
+  $('mockTotalMeta').textContent=mockSet.length;
+  updateMockMeta();
+  // timer (wall-clock based, immune to background throttling)
+  mockMode=$('mockTimer').value;
+  if(mockTimerId) clearInterval(mockTimerId);
+  if(mockMode==='off'){
+    $('mockClock').textContent='—';
+  } else if(mockMode==='countup'){
+    mockStart=Date.now();tickClock();mockTimerId=setInterval(tickClock,1000);
+  } else {
+    mockTotalSecs=parseInt($('mockMins').value)*60;
+    mockDeadline=Date.now()+mockTotalSecs*1000;
+    tickClock();mockTimerId=setInterval(tickClock,1000);
+  }
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function fmt(s){s=Math.max(0,s);const m=Math.floor(s/60),ss=s%60;return String(m).padStart(2,'0')+':'+String(ss).padStart(2,'0');}
+function tickClock(){
+  const c=$('mockClock');
+  if(mockMode==='countup'){
+    c.textContent=fmt(Math.floor((Date.now()-mockStart)/1000));
+  } else {
+    const left=Math.round((mockDeadline-Date.now())/1000);
+    c.textContent=fmt(left);
+    c.classList.toggle('warn',left<=300&&left>60);
+    c.classList.toggle('danger',left<=60);
+    if(left<=0){clearInterval(mockTimerId);submitMock(true);}
+  }
+}
+function buildMockNav(){
+  const nav=$('mockNav');nav.innerHTML='';
+  mockSet.forEach((it,i)=>{
+    const c=document.createElement('button');
+    c.className='nav-cell';c.textContent=i+1;
+    c.setAttribute('aria-label','Go to question '+(i+1));
+    c.onclick=()=>{const el=document.querySelector('[data-mockidx="'+i+'"]');if(el){el.scrollIntoView({block:'center',behavior:'smooth'});el.focus();}};
+    nav.appendChild(c);
+  });
+  updateMockNav();
+}
+function updateMockNav(){
+  const picks=state._mockPicks||{};
+  $('mockNav').querySelectorAll('.nav-cell').forEach((c,i)=>{
+    const it=mockSet[i];
+    c.classList.toggle('answered',picks[it.id]!=null);
+    c.classList.toggle('flagged',!!state.flags[it.id]);
+  });
+}
+function updateMockMeta(){
+  const picks=state._mockPicks||{};
+  $('mockAnsweredMeta').textContent=Object.keys(picks).length;
+  $('mockFlagMeta').textContent=mockSet.filter(it=>state.flags[it.id]).length;
+}
+function submitMock(auto){
+  if(mockSubmitted) return;
+  if(!auto){
+    const picks=state._mockPicks||{};
+    const unans=mockSet.length-Object.keys(picks).length;
+    if(unans>0&&!confirm(unans+' question(s) still unanswered. Submit anyway?')) return;
+  }
+  mockSubmitted=true;
+  if(mockTimerId) clearInterval(mockTimerId);
+  const picks=state._mockPicks||{};
+  let score=0;const topicStats={};
+  mockSet.forEach(it=>{
+    const p=picks[it.id];
+    const correct=p===it.a;
+    if(correct) score++;
+    if(p!=null){
+      state.answers[it.id]={picked:p,correct};
+      state.attempts[it.id]=(state.attempts[it.id]||0)+1;
+    }
+    topicStats[it.cat]=topicStats[it.cat]||{c:0,t:0};
+    topicStats[it.cat].t++;
+    if(correct) topicStats[it.cat].c++;
+  });
+  save();refreshHeader();refreshBadges();
+  $('mockQuiz').querySelectorAll('.q').forEach(card=>{if(card._reveal) card._reveal();});
+  $('mockFinalScore').textContent=score+'/'+mockSet.length;
+  const pct=score/mockSet.length;
+  let v;
+  if(pct>=0.9) v="Exam-ready. You've got command of the material.";
+  else if(pct>=0.75) v="Strong pass. Tighten the topics below and you're in good shape.";
+  else if(pct>=0.6) v="A pass, but shaky in places — drill the weak topics highlighted below.";
+  else v="Below where you want to be. Work through the study guide, then retake — focus on your lowest-scoring topics first.";
+  $('mockVerdict').textContent=v;
+  const tb=$('topicBreakdown');tb.innerHTML='';
+  Object.keys(topicStats).sort((a,b)=>(topicStats[a].c/topicStats[a].t)-(topicStats[b].c/topicStats[b].t)).forEach(cat=>{
+    const s=topicStats[cat],p=s.c/s.t;
+    const col=p>=0.8?'#6cc08a':p>=0.5?'#e0b15a':'#e08a7a';
+    const row=document.createElement('div');row.className='topicrow';
+    row.innerHTML=`<span class="tname">${cat}</span><span class="tbar"><span style="width:${p*100}%;background:${col}"></span></span><span class="tscore">${s.c}/${s.t}</span>`;
+    tb.appendChild(row);
+  });
+  if(mockMode!=='off'){
+    $('timeBreakdown').style.display='block';
+    let info;
+    if(mockMode==='countdown'){
+      const left=Math.max(0,Math.round((mockDeadline-Date.now())/1000));
+      info='You used '+fmt(mockTotalSecs-left)+' of '+fmt(mockTotalSecs)+'.';
+      if(auto) info='Time ran out. '+info;
+    } else {
+      info='Total time taken: '+fmt(Math.floor((Date.now()-mockStart)/1000))+'.';
+    }
+    $('timeInfo').textContent=info;
+  } else {$('timeBreakdown').style.display='none';}
+  $('mockResult').classList.add('show');
+  $('mockResult').scrollIntoView({behavior:'smooth'});
+}
+
+/* ================= STATS ================= */
+function renderStats(){
+  const ids=Object.keys(state.answers);
+  const total=ids.length;
+  const score=ids.filter(k=>state.answers[k].correct).length;
+  const flagged=Object.keys(state.flags).filter(k=>state.flags[k]).length;
+  const shaky=Object.keys(state.shaky).filter(k=>state.shaky[k]).length;
+  const mastered=ALL.filter(q=>state.answers[q.id]&&state.answers[q.id].correct).length;
+  const pct=total?Math.round(score/total*100):0;
+  $('statSummary').innerHTML=`<b>${mastered}</b> of ${ALL.length} questions mastered. `+
+    `You've answered <b>${total}</b> questions with <b>${score}</b> correct (<b>${pct}%</b> hit rate). `+
+    `<b>${flagged}</b> flagged · <b>${shaky}</b> marked shaky.`;
+  const st=$('statTopics');st.innerHTML='';
+  cats.forEach(cat=>{
+    const qs=ALL.filter(x=>x.cat===cat);
+    const ans=qs.filter(x=>state.answers[x.id]!=null);
+    const corr=ans.filter(x=>state.answers[x.id].correct).length;
+    const p=ans.length?corr/ans.length:0;
+    const col=ans.length===0?'#bdb6a2':p>=0.8?'#3f9d63':p>=0.5?'#c98a2b':'#b85042';
+    const row=document.createElement('div');row.className='lt-topicrow';
+    row.innerHTML=`<span class="tname">${cat}</span><span class="tbar"><span style="width:${(ans.length?p:0)*100}%;background:${col}"></span></span><span class="tscore">${ans.length?corr+'/'+ans.length:'—'}</span>`;
+    st.appendChild(row);
+  });
+}
+$('exportBtn').onclick=()=>{
+  const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='coworking-revision-progress.json';
+  a.click();
+  URL.revokeObjectURL(a.href);
+};
+$('importBtn').onclick=()=>$('importFile').click();
+$('importFile').onchange=e=>{
+  const f=e.target.files[0];if(!f) return;
+  const r=new FileReader();
+  r.onload=()=>{
+    try{
+      const data=JSON.parse(r.result);
+      if(!data||typeof data!=='object'||!('answers' in data)) throw new Error('bad');
+      state=Object.assign({answers:{},flags:{},shaky:{},attempts:{}},data);
+      save();
+      renderStats();refreshHeader();refreshBadges();
+      alert('Progress imported successfully.');
+    }catch(err){alert('That file could not be read as a valid progress backup.');}
+  };
+  r.readAsText(f);
+  e.target.value='';
+};
+$('resetAll').onclick=()=>{
+  if(!confirm('This clears every answer, flag, shaky tag and attempt count. Continue?')) return;
+  state={answers:{},flags:{},shaky:{},attempts:{}};
+  save();renderPractice();renderStats();refreshBadges();refreshHeader();
+};
+
+/* ================= INIT ================= */
+renderPractice();
+refreshBadges();
+refreshHeader();
+</script>
+</body>
+</html>
